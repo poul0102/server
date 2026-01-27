@@ -22,12 +22,12 @@ public class MedicineDrawer extends BaseEntity {
     @JoinColumn(name = "medicine_id", nullable = false)
     private Medicine medicine;
 
-    private LocalDateTime expiration_date;
+    private LocalDateTime expirationDate;
 
     @Builder
-    public MedicineDrawer(Drawer drawer, Medicine medicine, LocalDateTime expiration_date) {
+    public MedicineDrawer(Drawer drawer, Medicine medicine, LocalDateTime expirationDate) {
         this.drawer = drawer;
         this.medicine = medicine;
-        this.expiration_date = expiration_date;
+        this.expirationDate = expirationDate;
     }
 }
