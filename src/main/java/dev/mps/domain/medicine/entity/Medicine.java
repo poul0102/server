@@ -11,8 +11,13 @@ public class Medicine {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true)
+    private String itemSeq;
+
+    @Column(nullable = false)
     private String itemName;
 
+    @Column(nullable = false)
     private String entpName;
 
     @Column(columnDefinition = "json")
