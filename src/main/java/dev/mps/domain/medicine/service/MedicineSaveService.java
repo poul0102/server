@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.medicine.dto.MedicineApiItemDto;
-import dev.mps.domain.medicine.dto.MedicineApiResDto;
+import dev.mps.domain.medicine.dto.MedicineApiRes;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -20,7 +20,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class MedicineService implements ApplicationRunner {
+public class MedicineSaveService implements ApplicationRunner {
 
     private final MedicineApiClient medicineApiClient;
     private final JdbcTemplate jdbcTemplate;
@@ -47,7 +47,7 @@ public class MedicineService implements ApplicationRunner {
         int totalCount = 0;
 
         while (true) {
-            MedicineApiResDto response =
+            MedicineApiRes response =
                     medicineApiClient.fetch(pageNo, PAGE_SIZE);
 
             if (response == null || response.body() == null) {

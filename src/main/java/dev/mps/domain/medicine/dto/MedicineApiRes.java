@@ -2,7 +2,7 @@ package dev.mps.domain.medicine.dto;
 
 import java.util.List;
 
-public record MedicineApiResDto(
+public record MedicineApiRes(
         Body body
 ) {
     public record Body(

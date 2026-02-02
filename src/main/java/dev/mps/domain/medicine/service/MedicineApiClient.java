@@ -2,7 +2,7 @@ package dev.mps.domain.medicine.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
-import dev.mps.domain.medicine.dto.MedicineApiResDto;
+import dev.mps.domain.medicine.dto.MedicineApiRes;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -17,14 +17,14 @@ public class MedicineApiClient {
 
     public MedicineApiClient(
             @Value("${openapi.medicine.base-url}") String baseUrl,
-            @Value("${openapi.medicine.service-key}") String serviceKey
+            @Value("${openapi.service-key}") String serviceKey
     ) {
         this.baseUrl = baseUrl;
         this.serviceKey = serviceKey;
     }
 
 
-    public MedicineApiResDto fetch(int pageNo, int numOfRows) {
+    public MedicineApiRes fetch(int pageNo, int numOfRows) {
         try {
             String url = UriComponentsBuilder
                     .fromUriString(baseUrl)
@@ -34,7 +34,7 @@ public class MedicineApiClient {
                     .queryParam("type", "json")
                     .toUriString();
 
-            return restTemplate.getForObject(url, MedicineApiResDto.class);
+            return restTemplate.getForObject(url, MedicineApiRes.class);
         } catch (Exception e) {
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
