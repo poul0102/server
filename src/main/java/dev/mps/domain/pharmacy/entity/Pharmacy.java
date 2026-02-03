@@ -13,10 +13,15 @@ public class Pharmacy {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true)
+    private String ykiho;
+
+    @Column(nullable = false)
     private String name;
 
     private String address;
 
+    @Column(name = "phone_number")
     private String phoneNumber;
 
     @Column(precision = 9, scale = 6)
