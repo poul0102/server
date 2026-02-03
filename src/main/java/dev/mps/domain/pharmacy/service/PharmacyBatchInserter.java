@@ -1,7 +1,5 @@
 package dev.mps.domain.pharmacy.service;
 
-import dev.mps.common.exception.CustomException;
-import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.pharmacy.dto.PharmacyApiItemDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -9,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
 
@@ -41,12 +40,8 @@ public class PharmacyBatchInserter {
         });
     }
 
-    private void setBigDecimal(PreparedStatement ps, int index, BigDecimal value) {
-        try {
-            if (value == null) ps.setNull(index, Types.DECIMAL);
-            else ps.setBigDecimal(index, value);
-        } catch (Exception e) {
-            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
-        }
+    private void setBigDecimal(PreparedStatement ps, int index, BigDecimal value) throws SQLException {
+        if (value == null) ps.setNull(index, Types.DECIMAL);
+        else ps.setBigDecimal(index, value);
     }
 }

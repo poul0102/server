@@ -33,14 +33,6 @@ public abstract class BaseApiClient {
     protected CustomException apiError(Exception e) {
         log.error("API ERROR:", e);
 
-        if (e instanceof RestClientException) {
-            return new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
-        }
-
-        if (e instanceof JsonProcessingException) {
-            return new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
-        }
-
         return new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
     }
 

@@ -11,14 +11,16 @@ import org.springframework.web.client.RestTemplate;
 @Component
 public class PharmacyApiClient extends BaseApiClient {
 
-    private final XmlMapper xmlMapper = new XmlMapper();
+    private final XmlMapper xmlMapper;
 
     public PharmacyApiClient(
             @Value("${openapi.pharmacy.base-url}") String baseUrl,
             @Value("${openapi.service-key}") String serviceKey,
-            @Qualifier("xmlRestTemplate") RestTemplate restTemplate
+            @Qualifier("xmlRestTemplate") RestTemplate restTemplate,
+            XmlMapper xmlMapper
     ) {
         super(baseUrl, serviceKey, restTemplate);
+        this.xmlMapper = xmlMapper;
     }
 
     public PharmacyApiRes fetch(int pageNo, int numOfRows) {
