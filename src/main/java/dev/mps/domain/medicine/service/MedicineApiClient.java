@@ -11,9 +11,10 @@ public class MedicineApiClient extends BaseApiClient {
 
     public MedicineApiClient(
             @Value("${openapi.medicine.base-url}") String baseUrl,
-            @Value("${openapi.service-key}") String serviceKey
+            @Value("${openapi.service-key}") String serviceKey,
+            RestTemplate restTemplate
     ) {
-        super(baseUrl, serviceKey, new RestTemplate());
+        super(baseUrl, serviceKey, restTemplate);
     }
 
 
