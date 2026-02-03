@@ -16,10 +16,9 @@ public class Pharmacy {
     @Column(nullable = false, unique = true)
     private String ykiho;
 
-    @Column(nullable = false, length = 100)
+    @Column(nullable = false)
     private String name;
 
-    @Column(length = 300)
     private String address;
 
     @Column(name = "phone_number")

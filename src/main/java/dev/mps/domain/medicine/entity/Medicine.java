@@ -14,12 +14,10 @@ public class Medicine {
     @Column(nullable = false, unique = true)
     private String itemSeq;
 
-    @Lob
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(nullable = false, length = 700)
     private String itemName;
 
-    @Lob
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(nullable = false)
     private String entpName;
 
     @Column(columnDefinition = "json")
