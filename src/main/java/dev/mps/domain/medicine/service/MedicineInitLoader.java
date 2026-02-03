@@ -11,6 +11,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MedicineInitLoader extends AbstractInitLoader<MedicineApiItemDto> {
 
+    private static final int PAGE_SIZE = 100;
+
     private final MedicineApiClient apiClient;
     private final MedicineBatchInserter batchInserter;
 
@@ -31,7 +33,7 @@ public class MedicineInitLoader extends AbstractInitLoader<MedicineApiItemDto> {
 
     @Override
     protected int pageSize() {
-        return 100;
+        return PAGE_SIZE;
     }
 
     @Override

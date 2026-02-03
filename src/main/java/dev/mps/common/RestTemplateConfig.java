@@ -1,6 +1,7 @@
 package dev.mps.common;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -14,13 +15,13 @@ public class RestTemplateConfig {
 
     @Primary
     @Bean
-    public RestTemplate restTemplate() {
-        return new RestTemplate();
+    public RestTemplate restTemplate(RestTemplateBuilder builder) {
+        return builder.build();
     }
 
     @Bean
-    public RestTemplate xmlRestTemplate() {
-        RestTemplate restTemplate = new RestTemplate();
+    public RestTemplate xmlRestTemplate(RestTemplateBuilder builder) {
+        RestTemplate restTemplate = builder.build();
         restTemplate.getMessageConverters().add(0, new StringHttpMessageConverter(StandardCharsets.UTF_8));
         return restTemplate;
     }

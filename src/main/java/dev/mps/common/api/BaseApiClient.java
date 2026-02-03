@@ -1,10 +1,8 @@
 package dev.mps.common.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
