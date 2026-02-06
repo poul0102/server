@@ -1,0 +1,36 @@
+package dev.mps.domain.medicine.controller;
+
+import dev.mps.common.response.ApiResponse;
+import dev.mps.common.response.SuccessCode;
+import dev.mps.domain.medicine.dto.MedicineListResDto;
+import dev.mps.domain.medicine.service.MedicineQueryService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/medicines")
+public class MedicineController {
+
+    private final MedicineQueryService medicineQueryService;
+
+    @GetMapping
+    public ApiResponse<Page<MedicineListResDto>> getMedicines(
+            @PageableDefault(
+                    size = 100,
+                    sort = "id",
+                    direction = Sort.Direction.ASC
+            )Pageable pageable
+    ) {
+        return ApiResponse.success(
+                SuccessCode.OK,
+                medicineQueryService.getMedicines(pageable)
+        );
+    }
+}
