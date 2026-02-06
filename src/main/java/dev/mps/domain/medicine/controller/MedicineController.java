@@ -3,6 +3,7 @@ package dev.mps.domain.medicine.controller;
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
 import dev.mps.domain.medicine.dto.MedicineListResDto;
+import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.service.MedicineQueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,7 +25,7 @@ public class MedicineController {
     public ApiResponse<Page<MedicineListResDto>> getMedicines(
             @PageableDefault(
                     size = 20,
-                    sort = "id",
+                    sort = Medicine.ID_FIELD,
                     direction = Sort.Direction.ASC
             )Pageable pageable
     ) {
