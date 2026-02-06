@@ -41,7 +41,7 @@ public class MedicineController {
 
     @GetMapping("/{id}")
     public ApiResponse<MedicineDetailResDto> getMedicine(
-            @PathVariable Long id
+            @PathVariable("id") Long id
     ) {
         return ApiResponse.success(
                 SuccessCode.OK,
