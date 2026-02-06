@@ -23,7 +23,7 @@ public class MedicineController {
     @GetMapping
     public ApiResponse<Page<MedicineListResDto>> getMedicines(
             @PageableDefault(
-                    size = 100,
+                    size = 20,
                     sort = "id",
                     direction = Sort.Direction.ASC
             )Pageable pageable
