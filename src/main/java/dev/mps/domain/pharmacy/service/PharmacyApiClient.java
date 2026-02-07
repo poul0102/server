@@ -1,6 +1,7 @@
 package dev.mps.domain.pharmacy.service;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
+import com.fasterxml.jackson.dataformat.xml.deser.FromXmlParser;
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.pharmacy.dto.PharmacyApiRes;
@@ -21,7 +22,10 @@ public class PharmacyApiClient {
     private final String baseUrl;
     private final String serviceKey;
     private final RestTemplate restTemplate;
-    private final XmlMapper xmlMapper = new XmlMapper();
+
+    private final XmlMapper xmlMapper = XmlMapper.builder()
+            .configure(FromXmlParser.Feature.EMPTY_ELEMENT_AS_NULL, true)
+            .build();
 
     public PharmacyApiClient(
             @Value("${openapi.pharmacy.base-url}") String baseUrl,
@@ -47,7 +51,7 @@ public class PharmacyApiClient {
             String xml = restTemplate.getForObject(url, String.class);
             return xmlMapper.readValue(xml, PharmacyApiRes.class);
         } catch (Exception e) {
-            log.error("API ERROR: ", e);
+            log.error("API ERROR: {}", e.getClass().getSimpleName());
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
     }

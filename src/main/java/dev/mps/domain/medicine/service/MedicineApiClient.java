@@ -41,7 +41,7 @@ public class MedicineApiClient {
 
             return restTemplate.getForObject(url, MedicineApiRes.class);
         } catch (Exception e) {
-            log.error("API ERROR: ", e);
+            log.error("API ERROR: {}", e.getClass().getSimpleName());
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
