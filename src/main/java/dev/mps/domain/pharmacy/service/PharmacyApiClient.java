@@ -1,35 +1,54 @@
 package dev.mps.domain.pharmacy.service;
 
 import com.fasterxml.jackson.dataformat.xml.XmlMapper;
-import dev.mps.common.api.BaseApiClient;
+import dev.mps.common.exception.CustomException;
+import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.pharmacy.dto.PharmacyApiRes;
-import org.springframework.beans.factory.annotation.Qualifier;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.nio.charset.StandardCharsets;
 
 @Component
-public class PharmacyApiClient extends BaseApiClient {
+@Slf4j
+public class PharmacyApiClient {
 
-    private final XmlMapper xmlMapper;
+    private final String baseUrl;
+    private final String serviceKey;
+    private final RestTemplate restTemplate;
+    private final XmlMapper xmlMapper = new XmlMapper();
 
     public PharmacyApiClient(
             @Value("${openapi.pharmacy.base-url}") String baseUrl,
-            @Value("${openapi.service-key}") String serviceKey,
-            @Qualifier("xmlRestTemplate") RestTemplate restTemplate,
-            XmlMapper xmlMapper
+            @Value("${openapi.service-key}") String serviceKey
     ) {
-        super(baseUrl, serviceKey, restTemplate);
-        this.xmlMapper = xmlMapper;
+        this.baseUrl = baseUrl;
+        this.serviceKey = serviceKey;
+        this.restTemplate = new RestTemplate();
+        this.restTemplate.getMessageConverters().add(
+                0,
+                new StringHttpMessageConverter(StandardCharsets.UTF_8)
+        );
     }
 
     public PharmacyApiRes fetch(int pageNo, int numOfRows) {
+        String url = UriComponentsBuilder
+                .fromUriString(baseUrl)
+                .queryParam("serviceKey", serviceKey)
+                .queryParam("pageNo", pageNo)
+                .queryParam("numOfRows", numOfRows)
+                .toUriString();
+
+        String xml = restTemplate.getForObject(url, String.class);
+
         try {
-            String url = buildUrl(pageNo, numOfRows);
-            String xml = restTemplate.getForObject(url, String.class);
             return xmlMapper.readValue(xml, PharmacyApiRes.class);
         } catch (Exception e) {
-            throw apiError(e);
+            throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
 }
