@@ -33,12 +33,13 @@ public class JwtTokenProvider {
         this.key = Keys.hmacShaKeyFor(secretKey.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
-    public String createToken(String userId) {
+    public String createToken(String username, String role) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationTime);
 
         return Jwts.builder()
-                .setSubject(userId)
+                .setSubject(username)
+                .claim("role", role)
                 .setIssuedAt(now)
                 .setExpiration(expiry)
                 .signWith(key)
@@ -65,12 +66,13 @@ public class JwtTokenProvider {
                 .parseClaimsJws(token)
                 .getBody();
 
-        String userId = claims.getSubject();
+        String username = claims.getSubject();
+        String role = claims.get("role", String.class);
 
         return new UsernamePasswordAuthenticationToken(
-                userId,
+                username,
                 null,
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"))
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role))
         );
     }
 }
