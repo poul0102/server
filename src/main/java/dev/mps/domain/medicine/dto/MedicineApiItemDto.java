@@ -1,6 +1,8 @@
 package dev.mps.domain.medicine.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record MedicineApiItemDto(
     String itemSeq,
     String itemName,
