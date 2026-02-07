@@ -6,6 +6,7 @@ import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.pharmacy.dto.PharmacyApiRes;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -24,15 +25,14 @@ public class PharmacyApiClient {
 
     public PharmacyApiClient(
             @Value("${openapi.pharmacy.base-url}") String baseUrl,
-            @Value("${openapi.service-key}") String serviceKey
+            @Value("${openapi.service-key}") String serviceKey,
+            RestTemplateBuilder restTemplateBuilder
     ) {
         this.baseUrl = baseUrl;
         this.serviceKey = serviceKey;
-        this.restTemplate = new RestTemplate();
-        this.restTemplate.getMessageConverters().add(
-                0,
-                new StringHttpMessageConverter(StandardCharsets.UTF_8)
-        );
+        this.restTemplate = restTemplateBuilder
+                .messageConverters(new StringHttpMessageConverter(StandardCharsets.UTF_8))
+                .build();
     }
 
     public PharmacyApiRes fetch(int pageNo, int numOfRows) {
@@ -43,11 +43,11 @@ public class PharmacyApiClient {
                 .queryParam("numOfRows", numOfRows)
                 .toUriString();
 
-        String xml = restTemplate.getForObject(url, String.class);
-
         try {
+            String xml = restTemplate.getForObject(url, String.class);
             return xmlMapper.readValue(xml, PharmacyApiRes.class);
         } catch (Exception e) {
+            log.error("API ERROR: ", e);
             throw new CustomException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
     }
