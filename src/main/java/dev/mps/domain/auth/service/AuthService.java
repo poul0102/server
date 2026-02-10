@@ -28,12 +28,9 @@ public class AuthService {
     @Transactional
     public LoginResDto login(LoginReqDto loginReqDto) {
         User user = userRepository.findByUsername(loginReqDto.username())
+                .filter(u -> passwordEncoder.matches(loginReqDto.password(), u.getPassword()))
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."));
-
-        if (!passwordEncoder.matches(loginReqDto.password(), user.getPassword())) {
-            throw new CustomException(ErrorCode.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다.");
-        }
-
+        
         refreshTokenRepository.findByUserId(user.getId()).ifPresent(refreshTokenRepository::delete);
 
         TokenPair tokenPair = issueTokens(user);
