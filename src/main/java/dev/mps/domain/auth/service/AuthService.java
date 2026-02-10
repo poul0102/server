@@ -5,11 +5,15 @@ import dev.mps.common.exception.ErrorCode;
 import dev.mps.common.security.jwt.JwtTokenProvider;
 import dev.mps.domain.auth.dto.LoginReqDto;
 import dev.mps.domain.auth.dto.LoginResDto;
+import dev.mps.domain.auth.dto.RefreshResDto;
+import dev.mps.domain.auth.entity.RefreshToken;
+import dev.mps.domain.auth.repository.RefreshTokenRepository;
 import dev.mps.domain.user.entity.User;
 import dev.mps.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -18,6 +22,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     public LoginResDto login(LoginReqDto loginReqDto) {
         User user = userRepository.findByUsername(loginReqDto.username())
@@ -27,8 +32,45 @@ public class AuthService {
             throw new CustomException(ErrorCode.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다.");
         }
 
-        String token = jwtTokenProvider.createToken(user.getUsername(), user.getRole().name());
+        String accessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
 
-        return new LoginResDto(token, user.getRole().name());
+        String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
+
+        refreshTokenRepository.deleteByUserId(user.getId());
+
+        RefreshToken refreshTokenEntity = new RefreshToken(user.getId(), refreshToken, jwtTokenProvider.getRefreshTokenExpiredAt());
+
+        refreshTokenRepository.save(refreshTokenEntity);
+
+        return new LoginResDto(accessToken, refreshToken, user.getRole().name());
+    }
+    @Transactional
+    public RefreshResDto refresh(String refreshToken) {
+        jwtTokenProvider.validateToken(refreshToken);
+
+        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshToken)
+                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
+
+        if (savedToken.isExpired()) {
+            refreshTokenRepository.delete(savedToken);
+            throw new CustomException(ErrorCode.UNAUTHORIZED);
+        }
+
+        User user = userRepository.findById(savedToken.getUserId())
+                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
+
+        String newAccessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
+
+        return new RefreshResDto(newAccessToken);
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        jwtTokenProvider.validateToken(refreshToken);
+
+        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshToken)
+                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
+
+        refreshTokenRepository.delete(savedToken);
     }
 }
