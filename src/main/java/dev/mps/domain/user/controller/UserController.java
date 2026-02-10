@@ -6,6 +6,8 @@ import dev.mps.domain.user.dto.SignupReqDto;
 import dev.mps.domain.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,9 +21,9 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping("/signup")
-    public ApiResponse<Void> signup(@RequestBody @Valid SignupReqDto signupReqDto) {
+    public ResponseEntity<ApiResponse<Void>> signup(@RequestBody @Valid SignupReqDto signupReqDto) {
         userService.signup(signupReqDto);
 
-        return ApiResponse.success(SuccessCode.CREATED, null);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(SuccessCode.CREATED, null));
     }
 }
