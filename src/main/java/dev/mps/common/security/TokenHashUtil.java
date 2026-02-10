@@ -5,7 +5,11 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
 
-public class TokenHashUtil {
+public final class TokenHashUtil {
+
+    private TokenHashUtil() {
+        throw new IllegalStateException("Utility class");
+    }
 
     public static String hash(String token) {
         try {

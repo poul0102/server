@@ -31,10 +31,13 @@ public class JwtTokenProvider {
     private long refreshTokenExpiration;
 
     private Key key;
+    private JwtParser jwtParser;
 
     @PostConstruct
     public void init() {
         this.key = Keys.hmacShaKeyFor(secretKey.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        this.jwtParser = Jwts.parserBuilder().setSigningKey(key).build();
     }
 
     public String createAccessToken(String username, String role) {
@@ -58,9 +61,7 @@ public class JwtTokenProvider {
 
     public void validateToken(String token) {
         try {
-            parseClaims(token);
-        } catch (ExpiredJwtException e) {
-            throw new CustomException(ErrorCode.INVALID_TOKEN);
+            jwtParser.parseClaimsJws(token);
         } catch (JwtException | IllegalArgumentException e) {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
@@ -97,10 +98,6 @@ public class JwtTokenProvider {
     }
 
     private Claims parseClaims(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(key)
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
+        return jwtParser.parseClaimsJws(token).getBody();
     }
 }

@@ -34,6 +34,8 @@ public class AuthService {
             throw new CustomException(ErrorCode.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다.");
         }
 
+        refreshTokenRepository.findByUserId(user.getId());
+
         String accessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
 
         String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
@@ -47,12 +49,12 @@ public class AuthService {
 
         return new LoginResDto(accessToken, refreshToken, user.getRole().name());
     }
+
     @Transactional
     public RefreshResDto refresh(String refreshToken) {
-        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
+        jwtTokenProvider.validateToken(refreshToken);
 
-        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshTokenHash)
-                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
+        RefreshToken savedToken = findRefreshTokenByTokenValue(refreshToken);
 
         if (savedToken.isExpired()) {
             refreshTokenRepository.delete(savedToken);
@@ -62,18 +64,33 @@ public class AuthService {
         User user = userRepository.findById(savedToken.getUserId())
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
 
+        refreshTokenRepository.delete(savedToken);
+
         String newAccessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
 
-        return new RefreshResDto(newAccessToken);
+        String newRefreshToken = jwtTokenProvider.createRefreshToken(user.getId());
+
+        String newRefreshTokenHash = TokenHashUtil.hash(newRefreshToken);
+
+        RefreshToken newEntity = new RefreshToken(user.getId(), newRefreshTokenHash, jwtTokenProvider.getRefreshTokenExpiredAt());
+
+        refreshTokenRepository.save(newEntity);
+
+        return new RefreshResDto(newAccessToken, newRefreshToken);
     }
 
     @Transactional
     public void logout(String refreshToken) {
-        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
+        jwtTokenProvider.validateToken(refreshToken);
 
-        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshTokenHash)
-                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
+        RefreshToken savedToken = findRefreshTokenByTokenValue(refreshToken);
 
         refreshTokenRepository.delete(savedToken);
+    }
+
+    private RefreshToken findRefreshTokenByTokenValue(String refreshToken) {
+        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
+        return refreshTokenRepository.findByToken(refreshTokenHash)
+                .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
     }
 }
