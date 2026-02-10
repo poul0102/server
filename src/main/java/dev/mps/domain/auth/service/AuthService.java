@@ -2,6 +2,7 @@ package dev.mps.domain.auth.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
+import dev.mps.common.security.TokenHashUtil;
 import dev.mps.common.security.jwt.JwtTokenProvider;
 import dev.mps.domain.auth.dto.LoginReqDto;
 import dev.mps.domain.auth.dto.LoginResDto;
@@ -24,6 +25,7 @@ public class AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final RefreshTokenRepository refreshTokenRepository;
 
+    @Transactional
     public LoginResDto login(LoginReqDto loginReqDto) {
         User user = userRepository.findByUsername(loginReqDto.username())
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다."));
@@ -35,10 +37,11 @@ public class AuthService {
         String accessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
 
         String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
+        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
 
         refreshTokenRepository.deleteByUserId(user.getId());
 
-        RefreshToken refreshTokenEntity = new RefreshToken(user.getId(), refreshToken, jwtTokenProvider.getRefreshTokenExpiredAt());
+        RefreshToken refreshTokenEntity = new RefreshToken(user.getId(), refreshTokenHash, jwtTokenProvider.getRefreshTokenExpiredAt());
 
         refreshTokenRepository.save(refreshTokenEntity);
 
@@ -48,7 +51,9 @@ public class AuthService {
     public RefreshResDto refresh(String refreshToken) {
         jwtTokenProvider.validateToken(refreshToken);
 
-        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshToken)
+        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
+
+        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshTokenHash)
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
 
         if (savedToken.isExpired()) {
@@ -68,7 +73,9 @@ public class AuthService {
     public void logout(String refreshToken) {
         jwtTokenProvider.validateToken(refreshToken);
 
-        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshToken)
+        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
+
+        RefreshToken savedToken = refreshTokenRepository.findByToken(refreshTokenHash)
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
 
         refreshTokenRepository.delete(savedToken);

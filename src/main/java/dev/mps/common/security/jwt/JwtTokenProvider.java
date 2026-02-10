@@ -59,6 +59,8 @@ public class JwtTokenProvider {
     public void validateToken(String token) {
         try {
             parseClaims(token);
+        } catch (ExpiredJwtException e) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
         } catch (JwtException | IllegalArgumentException e) {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }

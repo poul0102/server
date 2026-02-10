@@ -27,12 +27,12 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(@RequestBody LogoutReqDto logoutReqDto) {
         authService.logout(logoutReqDto.refreshToken());
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(ApiResponse.success(SuccessCode.OK, null));
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<RefreshResDto> refresh(@RequestBody RefreshReqDto refreshReqDto) {
+    public ResponseEntity<ApiResponse<RefreshResDto>> refresh(@RequestBody RefreshReqDto refreshReqDto) {
         RefreshResDto refreshResDto = authService.refresh(refreshReqDto.refreshToken());
-        return ResponseEntity.ok(refreshResDto);
+        return ResponseEntity.ok(ApiResponse.success(SuccessCode.OK, refreshResDto));
     }
 }

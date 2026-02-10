@@ -35,8 +35,7 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(jwtAuthenticationEntryPoint))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/auth/login",
-                                "/api/auth/signup",
+                                "/api/auth/**",
                                 "/swagger-ui/**"
                         ).permitAll()
                         .anyRequest().authenticated()

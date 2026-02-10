@@ -21,7 +21,7 @@ public class UserService {
 
     public void signup(SignupReqDto signupReqDto) {
         if (userRepository.existsByUsername(signupReqDto.username())) {
-            throw new CustomException(ErrorCode.INVALID_REQUEST, "이미 존재하는 아이디입니다.");
+            throw new CustomException(ErrorCode.CONFLICT, "이미 존재하는 아이디입니다.");
         }
 
         User user = User.builder()
