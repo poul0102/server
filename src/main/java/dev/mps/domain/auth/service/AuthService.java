@@ -34,20 +34,11 @@ public class AuthService {
             throw new CustomException(ErrorCode.UNAUTHORIZED, "아이디 또는 비밀번호가 올바르지 않습니다.");
         }
 
-        refreshTokenRepository.findByUserId(user.getId());
+        refreshTokenRepository.findByUserId(user.getId()).ifPresent(refreshTokenRepository::delete);
 
-        String accessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
+        TokenPair tokenPair = issueTokens(user);
 
-        String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
-        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
-
-        refreshTokenRepository.deleteByUserId(user.getId());
-
-        RefreshToken refreshTokenEntity = new RefreshToken(user.getId(), refreshTokenHash, jwtTokenProvider.getRefreshTokenExpiredAt());
-
-        refreshTokenRepository.save(refreshTokenEntity);
-
-        return new LoginResDto(accessToken, refreshToken, user.getRole().name());
+        return new LoginResDto(tokenPair.accessToken(), tokenPair.refreshToken(), user.getRole().name());
     }
 
     @Transactional
@@ -56,27 +47,14 @@ public class AuthService {
 
         RefreshToken savedToken = findRefreshTokenByTokenValue(refreshToken);
 
-        if (savedToken.isExpired()) {
-            refreshTokenRepository.delete(savedToken);
-            throw new CustomException(ErrorCode.UNAUTHORIZED);
-        }
-
         User user = userRepository.findById(savedToken.getUserId())
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
 
         refreshTokenRepository.delete(savedToken);
 
-        String newAccessToken = jwtTokenProvider.createAccessToken(user.getUsername(), user.getRole().name());
+        TokenPair tokenPair = issueTokens(user);
 
-        String newRefreshToken = jwtTokenProvider.createRefreshToken(user.getId());
-
-        String newRefreshTokenHash = TokenHashUtil.hash(newRefreshToken);
-
-        RefreshToken newEntity = new RefreshToken(user.getId(), newRefreshTokenHash, jwtTokenProvider.getRefreshTokenExpiredAt());
-
-        refreshTokenRepository.save(newEntity);
-
-        return new RefreshResDto(newAccessToken, newRefreshToken);
+        return new RefreshResDto(tokenPair.accessToken(), tokenPair.refreshToken());
     }
 
     @Transactional
@@ -93,4 +71,26 @@ public class AuthService {
         return refreshTokenRepository.findByToken(refreshTokenHash)
                 .orElseThrow(() -> new CustomException(ErrorCode.UNAUTHORIZED));
     }
+
+    private TokenPair issueTokens(User user) {
+        String accessToken = jwtTokenProvider.createAccessToken(
+                user.getUsername(),
+                user.getRole().name()
+        );
+
+        String refreshToken = jwtTokenProvider.createRefreshToken(user.getId());
+        String refreshTokenHash = TokenHashUtil.hash(refreshToken);
+
+        RefreshToken refreshTokenEntity = new RefreshToken(
+                user.getId(),
+                refreshTokenHash,
+                jwtTokenProvider.getRefreshTokenExpiredAt()
+        );
+
+        refreshTokenRepository.save(refreshTokenEntity);
+
+        return new TokenPair(accessToken, refreshToken);
+    }
+
+    private record TokenPair(String accessToken, String refreshToken) {}
 }
