@@ -49,8 +49,6 @@ public class AuthService {
     }
     @Transactional
     public RefreshResDto refresh(String refreshToken) {
-        jwtTokenProvider.validateToken(refreshToken);
-
         String refreshTokenHash = TokenHashUtil.hash(refreshToken);
 
         RefreshToken savedToken = refreshTokenRepository.findByToken(refreshTokenHash)
@@ -71,8 +69,6 @@ public class AuthService {
 
     @Transactional
     public void logout(String refreshToken) {
-        jwtTokenProvider.validateToken(refreshToken);
-
         String refreshTokenHash = TokenHashUtil.hash(refreshToken);
 
         RefreshToken savedToken = refreshTokenRepository.findByToken(refreshTokenHash)
