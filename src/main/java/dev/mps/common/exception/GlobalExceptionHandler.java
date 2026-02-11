@@ -16,9 +16,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ApiResponse<Void>> handleCustomException(CustomException e) {
         ErrorCode errorCode = e.getErrorCode();
+
+        String message = e.getMessage() != null ? e.getMessage() : errorCode.getMessage();
+
         return ResponseEntity
                 .status(errorCode.getHttpStatus())
-                .body(ApiResponse.error(errorCode));
+                .body(ApiResponse.error(errorCode, message));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

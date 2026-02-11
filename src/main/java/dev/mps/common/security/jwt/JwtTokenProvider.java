@@ -13,6 +13,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.Date;
 
@@ -23,54 +24,80 @@ public class JwtTokenProvider {
     @Value("${jwt.secret}")
     private String secretKey;
 
-    @Value("${jwt.expiration}")
-    private long expirationTime;
+    @Value("${jwt.access-expiration}")
+    private long accessTokenExpiration;
+
+    @Value("${jwt.refresh-expiration}")
+    private long refreshTokenExpiration;
 
     private Key key;
+    private JwtParser jwtParser;
 
     @PostConstruct
     public void init() {
         this.key = Keys.hmacShaKeyFor(secretKey.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        this.jwtParser = Jwts.parserBuilder().setSigningKey(key).build();
     }
 
-    public String createToken(String userId) {
-        Date now = new Date();
-        Date expiry = new Date(now.getTime() + expirationTime);
+    public String createAccessToken(String username, String role) {
+        Claims claims = Jwts.claims();
+        claims.put("role", role);
+        claims.put("type", "ACCESS");
 
-        return Jwts.builder()
-                .setSubject(userId)
-                .setIssuedAt(now)
-                .setExpiration(expiry)
-                .signWith(key)
-                .compact();
+        return createToken(username, accessTokenExpiration, claims);
+    }
+
+    public String createRefreshToken(Long userId) {
+        Claims claims = Jwts.claims();
+        claims.put("type", "REFRESH");
+
+        return createToken(String.valueOf(userId), refreshTokenExpiration, claims);
+    }
+
+    public Instant getRefreshTokenExpiredAt() {
+        return Instant.now().plusMillis(refreshTokenExpiration);
     }
 
     public void validateToken(String token) {
         try {
-            Jwts.parserBuilder()
-                    .setSigningKey(key)
-                    .build()
-                    .parseClaimsJws(token);
-        } catch (ExpiredJwtException e) {
-            throw new CustomException(ErrorCode.INVALID_TOKEN);
+            jwtParser.parseClaimsJws(token);
         } catch (JwtException | IllegalArgumentException e) {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
     }
 
     public Authentication getAuthentication(String token) {
-        Claims claims = Jwts.parserBuilder()
-                .setSigningKey(key)
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
+        Claims claims = parseClaims(token);
 
-        String userId = claims.getSubject();
+        if (!"ACCESS".equals(claims.get("type"))) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
+        String username = claims.getSubject();
+        String role = claims.get("role", String.class);
 
         return new UsernamePasswordAuthenticationToken(
-                userId,
+                username,
                 null,
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER"))
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role))
         );
+    }
+
+    private String createToken(String subject, long expiration, Claims claims) {
+        Date now = new Date();
+        Date expiry = new Date(now.getTime() + expiration);
+
+        return Jwts.builder()
+                .setSubject(subject)
+                .addClaims(claims)
+                .setIssuedAt(now)
+                .setExpiration(expiry)
+                .signWith(key)
+                .compact();
+    }
+
+    private Claims parseClaims(String token) {
+        return jwtParser.parseClaimsJws(token).getBody();
     }
 }
