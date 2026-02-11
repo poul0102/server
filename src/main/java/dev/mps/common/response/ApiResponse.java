@@ -41,4 +41,8 @@ public class ApiResponse<T> {
         return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
+    public static ApiResponse<Void> buildErrorBody(ErrorCode errorCode) {
+        return new ApiResponse<>(false, errorCode.getCode(), errorCode.getMessage(), null);
+    }
+
 }
