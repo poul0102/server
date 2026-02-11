@@ -21,10 +21,6 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public void signup(SignupReqDto signupReqDto) {
-        if (userRepository.existsByUsername(signupReqDto.username())) {
-            throw new CustomException(ErrorCode.CONFLICT, "이미 존재하는 아이디입니다.");
-        }
-
         try {
             User user = User.builder()
                     .username(signupReqDto.username())
@@ -33,7 +29,7 @@ public class UserService {
                     .role(Role.USER)
                     .build();
 
-            userRepository.save(user);
+            userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
             throw new CustomException(ErrorCode.CONFLICT, "이미 존재하는 아이디입니다.");
         }
