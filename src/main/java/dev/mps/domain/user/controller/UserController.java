@@ -24,6 +24,6 @@ public class UserController {
     public ResponseEntity<ApiResponse<Void>> signup(@RequestBody @Valid SignupReqDto signupReqDto) {
         userService.signup(signupReqDto);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(SuccessCode.CREATED, null));
+        return ApiResponse.success(SuccessCode.CREATED, null);
     }
 }

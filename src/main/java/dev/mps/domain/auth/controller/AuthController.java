@@ -20,19 +20,17 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResDto>> login(@RequestBody LoginReqDto loginReqDto) {
-        LoginResDto loginResDto = authService.login(loginReqDto);
-        return ResponseEntity.ok(ApiResponse.success(SuccessCode.OK, loginResDto));
+        return ApiResponse.success(SuccessCode.OK, authService.login(loginReqDto));
     }
 
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(@RequestBody LogoutReqDto logoutReqDto) {
         authService.logout(logoutReqDto.refreshToken());
-        return ResponseEntity.ok(ApiResponse.success(SuccessCode.OK, null));
+        return ApiResponse.success(SuccessCode.OK, null);
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<RefreshResDto>> refresh(@RequestBody RefreshReqDto refreshReqDto) {
-        RefreshResDto refreshResDto = authService.refresh(refreshReqDto.refreshToken());
-        return ResponseEntity.ok(ApiResponse.success(SuccessCode.OK, refreshResDto));
+        return ApiResponse.success(SuccessCode.OK, authService.refresh(refreshReqDto.refreshToken()));
     }
 }

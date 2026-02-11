@@ -33,8 +33,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding("UTF-8");
 
-        ApiResponse<Void> apiResponse = ApiResponse.error(errorCode);
-
-        response.getWriter().write(objectMapper.writeValueAsString(apiResponse));
+        ApiResponse<Void> apiResponse = ApiResponse.buildErrorBody(errorCode);
+        objectMapper.writeValue(response.getWriter(), apiResponse);
     }
 }

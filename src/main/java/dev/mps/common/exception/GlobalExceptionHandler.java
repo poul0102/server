@@ -19,9 +19,7 @@ public class GlobalExceptionHandler {
 
         String message = e.getMessage() != null ? e.getMessage() : errorCode.getMessage();
 
-        return ResponseEntity
-                .status(errorCode.getHttpStatus())
-                .body(ApiResponse.error(errorCode, message));
+        return ApiResponse.error(errorCode, message);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -36,17 +34,11 @@ public class GlobalExceptionHandler {
                         )
                 );
 
-        ErrorCode errorCode = ErrorCode.INVALID_REQUEST;
-
-        return ResponseEntity
-                .status(errorCode.getHttpStatus())
-                .body(ApiResponse.validationError(errorCode, fieldErrors));
+        return ApiResponse.validationError(ErrorCode.INVALID_REQUEST, fieldErrors);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleAllExceptions(Exception ex) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiResponse.error(ErrorCode.INTERNAL_SERVER_ERROR));
+        return ApiResponse.error(ErrorCode.INTERNAL_SERVER_ERROR);
     }
 }
