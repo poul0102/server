@@ -12,6 +12,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,7 +27,7 @@ public class MedicineController {
     private final MedicineDetailService medicineDetailService;
 
     @GetMapping
-    public ApiResponse<Page<MedicineListResDto>> getMedicines(
+    public ResponseEntity<ApiResponse<Page<MedicineListResDto>>> getMedicines(
             @PageableDefault(
                     size = 20,
                     sort = Medicine.ID_FIELD,
@@ -40,7 +41,7 @@ public class MedicineController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<MedicineDetailResDto> getMedicine(
+    public ResponseEntity<ApiResponse<MedicineDetailResDto>> getMedicine(
             @PathVariable("id") Long id
     ) {
         return ApiResponse.success(
