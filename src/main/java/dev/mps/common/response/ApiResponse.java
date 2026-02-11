@@ -27,8 +27,7 @@ public class ApiResponse<T> {
 
     // 실패
     public static ResponseEntity<ApiResponse<Void>> error(ErrorCode errorCode) {
-        ApiResponse<Void> response = new ApiResponse<>(false, errorCode.getCode(), errorCode.getMessage(), null);
-        return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
+        return ResponseEntity.status(errorCode.getHttpStatus()).body(buildErrorBody(errorCode));
     }
 
     public static ResponseEntity<ApiResponse<Void>> error(ErrorCode errorCode, String message) {
