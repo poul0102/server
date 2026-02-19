@@ -23,12 +23,12 @@ public class DrawerService {
 
     public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
         User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
 
         Drawer drawer = user.getOrCreateDrawer();
 
         Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
 
         MedicineDrawer medicineDrawer = MedicineDrawer.builder()
                 .medicine(medicine)
