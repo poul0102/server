@@ -49,7 +49,7 @@ public class User extends BaseEntity {
 
     public Drawer getOrCreateDrawer() {
         if (this.drawer == null) {
-            Drawer drawer = Drawer.create(this);
+            Drawer drawer = Drawer.create();
             this.assignDrawer(drawer);
         }
 

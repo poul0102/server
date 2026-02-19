@@ -30,7 +30,7 @@ public class UserService {
                     .role(Role.USER)
                     .build();
 
-            Drawer drawer = Drawer.create(user);
+            Drawer drawer = Drawer.create();
 
             user.assignDrawer(drawer);
 

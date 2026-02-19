@@ -32,9 +32,7 @@ public class Drawer extends BaseEntity {
         medicineDrawer.setDrawer(this);
     }
 
-    public static Drawer create(User user) {
-        Drawer drawer = new Drawer();
-        drawer.setUser(user);
-        return drawer;
+    public static Drawer create() {
+        return new Drawer();
     }
 }
