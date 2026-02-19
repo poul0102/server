@@ -46,4 +46,13 @@ public class User extends BaseEntity {
         this.drawer = drawer;
         drawer.setUser(this);
     }
+
+    public Drawer getOrCreateDrawer() {
+        if (this.drawer == null) {
+            Drawer drawer = Drawer.create(this);
+            this.assignDrawer(drawer);
+        }
+
+        return this.drawer;
+    }
 }

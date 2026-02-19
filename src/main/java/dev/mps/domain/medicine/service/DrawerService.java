@@ -25,7 +25,7 @@ public class DrawerService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
 
-        Drawer drawer = user.getDrawer();
+        Drawer drawer = user.getOrCreateDrawer();
 
         Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
