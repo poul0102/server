@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("api/drawer")
+@RequestMapping("/api/drawer")
 public class DrawerController {
 
     private final DrawerService drawerService;

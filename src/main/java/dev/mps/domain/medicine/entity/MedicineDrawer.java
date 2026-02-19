@@ -36,4 +36,8 @@ public class MedicineDrawer extends BaseEntity {
     public void setDrawer(Drawer drawer) {
         this.drawer = drawer;
     }
+
+    public void addQuantity(int quantity) {
+        this.quantity += quantity;
+    }
 }

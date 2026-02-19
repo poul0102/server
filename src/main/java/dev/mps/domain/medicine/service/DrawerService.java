@@ -13,6 +13,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -30,12 +33,21 @@ public class DrawerService {
         Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
 
-        MedicineDrawer medicineDrawer = MedicineDrawer.builder()
-                .medicine(medicine)
-                .expirationDate(addMedicineReqDto.expirationDate())
-                .quantity(addMedicineReqDto.quantity())
-                .build();
+        Optional<MedicineDrawer> existingMedicine = drawer.getMedicineDrawers().stream()
+                .filter(md -> md.getMedicine().getItemSeq().equals(addMedicineReqDto.itemSeq())
+                        && Objects.equals(md.getExpirationDate(), addMedicineReqDto.expirationDate()))
+                .findFirst();
 
-        drawer.addMedicine(medicineDrawer);
+        if (existingMedicine.isPresent()) {
+            existingMedicine.get().addQuantity(addMedicineReqDto.quantity());
+        } else {
+            MedicineDrawer medicineDrawer = MedicineDrawer.builder()
+                    .medicine(medicine)
+                    .expirationDate(addMedicineReqDto.expirationDate())
+                    .quantity(addMedicineReqDto.quantity())
+                    .build();
+
+            drawer.addMedicine(medicineDrawer);
+        }
     }
 }
