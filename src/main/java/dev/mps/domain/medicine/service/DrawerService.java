@@ -1,0 +1,41 @@
+package dev.mps.domain.medicine.service;
+
+import dev.mps.common.exception.CustomException;
+import dev.mps.common.exception.ErrorCode;
+import dev.mps.domain.medicine.dto.AddMedicineReqDto;
+import dev.mps.domain.medicine.entity.Drawer;
+import dev.mps.domain.medicine.entity.Medicine;
+import dev.mps.domain.medicine.entity.MedicineDrawer;
+import dev.mps.domain.medicine.repository.MedicineRepository;
+import dev.mps.domain.user.entity.User;
+import dev.mps.domain.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class DrawerService {
+
+    private final UserRepository userRepository;
+    private final MedicineRepository medicineRepository;
+
+    public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
+
+        Drawer drawer = user.getDrawer();
+
+        Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
+
+        MedicineDrawer medicineDrawer = MedicineDrawer.builder()
+                .medicine(medicine)
+                .expirationDate(addMedicineReqDto.expirationDate())
+                .quantity(addMedicineReqDto.quantity())
+                .build();
+
+        drawer.addMedicine(medicineDrawer);
+    }
+}

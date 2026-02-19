@@ -2,6 +2,7 @@ package dev.mps.domain.user.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
+import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.user.dto.SignupReqDto;
 import dev.mps.domain.user.entity.Role;
 import dev.mps.domain.user.entity.User;
@@ -29,7 +30,11 @@ public class UserService {
                     .role(Role.USER)
                     .build();
 
-            userRepository.saveAndFlush(user);
+            Drawer drawer = Drawer.create(user);
+
+            user.assignDrawer(drawer);
+
+            userRepository.save(user);
         } catch (DataIntegrityViolationException e) {
             throw new CustomException(ErrorCode.CONFLICT, "이미 존재하는 아이디입니다.");
         }

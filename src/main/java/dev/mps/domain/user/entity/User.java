@@ -1,6 +1,7 @@
 package dev.mps.domain.user.entity;
 
 import dev.mps.common.BaseEntity;
+import dev.mps.domain.medicine.entity.Drawer;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -26,6 +27,9 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private Role role;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL,  orphanRemoval = true)
+    private Drawer drawer;
+
     public void updatePassword(String password) {
         this.password = password;
     }
@@ -36,5 +40,10 @@ public class User extends BaseEntity {
         this.password = password;
         this.name = name;
         this.role = role;
+    }
+
+    public void assignDrawer(Drawer drawer) {
+        this.drawer = drawer;
+        drawer.setUser(this);
     }
 }

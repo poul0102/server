@@ -24,10 +24,16 @@ public class MedicineDrawer extends BaseEntity {
 
     private LocalDateTime expirationDate;
 
+    private int quantity;
+
     @Builder
-    public MedicineDrawer(Drawer drawer, Medicine medicine, LocalDateTime expirationDate) {
-        this.drawer = drawer;
+    public MedicineDrawer(Medicine medicine, LocalDateTime expirationDate,  int quantity) {
         this.medicine = medicine;
         this.expirationDate = expirationDate;
+        this.quantity = quantity;
+    }
+
+    public void setDrawer(Drawer drawer) {
+        this.drawer = drawer;
     }
 }
