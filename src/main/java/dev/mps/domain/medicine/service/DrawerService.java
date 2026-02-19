@@ -37,16 +37,17 @@ public class DrawerService {
 
         Optional<MedicineDrawer> existingMedicine = medicineDrawerRepository.findByDrawerAndMedicineAndExpirationDate(drawer, medicine, addMedicineReqDto.expirationDate());
 
-        if (existingMedicine.isPresent()) {
-            existingMedicine.get().addQuantity(addMedicineReqDto.quantity());
-        } else {
-            MedicineDrawer medicineDrawer = MedicineDrawer.builder()
-                    .medicine(medicine)
-                    .expirationDate(addMedicineReqDto.expirationDate())
-                    .quantity(addMedicineReqDto.quantity())
-                    .build();
+        existingMedicine.ifPresentOrElse(
+                existing -> existing.addQuantity(addMedicineReqDto.quantity()),
+                () -> {
+                    MedicineDrawer medicineDrawer = MedicineDrawer.builder()
+                            .medicine(medicine)
+                            .expirationDate(addMedicineReqDto.expirationDate())
+                            .quantity(addMedicineReqDto.quantity())
+                            .build();
 
-            drawer.addMedicine(medicineDrawer);
-        }
+                    drawer.addMedicine(medicineDrawer);
+                }
+        );
     }
 }

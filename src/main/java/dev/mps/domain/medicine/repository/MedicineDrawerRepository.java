@@ -8,6 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer,Integer> {
+public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, Long> {
     Optional<MedicineDrawer> findByDrawerAndMedicineAndExpirationDate(Drawer drawer, Medicine medicine, LocalDateTime expirationDate);
 }

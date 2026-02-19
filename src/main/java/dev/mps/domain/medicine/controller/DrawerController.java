@@ -4,6 +4,7 @@ import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
 import dev.mps.domain.medicine.service.DrawerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,7 +23,7 @@ public class DrawerController {
     @PostMapping("/medicines")
     public ResponseEntity<ApiResponse<Void>> addMedicine(
             @AuthenticationPrincipal String username,
-            @RequestBody AddMedicineReqDto addMedicineReqDto
+            @RequestBody @Valid AddMedicineReqDto addMedicineReqDto
     ){
         drawerService.addMedicine(username, addMedicineReqDto);
         return ApiResponse.success(SuccessCode.CREATED, null);
