@@ -6,6 +6,7 @@ import dev.mps.domain.medicine.dto.AddMedicineReqDto;
 import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.entity.MedicineDrawer;
+import dev.mps.domain.medicine.repository.MedicineDrawerRepository;
 import dev.mps.domain.medicine.repository.MedicineRepository;
 import dev.mps.domain.user.entity.User;
 import dev.mps.domain.user.repository.UserRepository;
@@ -23,6 +24,7 @@ public class DrawerService {
 
     private final UserRepository userRepository;
     private final MedicineRepository medicineRepository;
+    private final MedicineDrawerRepository medicineDrawerRepository;
 
     public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
         User user = userRepository.findByUsername(username)
@@ -33,10 +35,7 @@ public class DrawerService {
         Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
 
-        Optional<MedicineDrawer> existingMedicine = drawer.getMedicineDrawers().stream()
-                .filter(md -> md.getMedicine().getItemSeq().equals(addMedicineReqDto.itemSeq())
-                        && Objects.equals(md.getExpirationDate(), addMedicineReqDto.expirationDate()))
-                .findFirst();
+        Optional<MedicineDrawer> existingMedicine = medicineDrawerRepository.findByDrawerAndMedicineAndExpirationDate(drawer, medicine, addMedicineReqDto.expirationDate());
 
         if (existingMedicine.isPresent()) {
             existingMedicine.get().addQuantity(addMedicineReqDto.quantity());
