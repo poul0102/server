@@ -36,4 +36,13 @@ public class DrawerController {
         List<MedicineDrawerResDto> medicines = drawerService.getMedicines(username);
         return ApiResponse.success(SuccessCode.OK, medicines);
     }
+
+    @DeleteMapping("/medicines/{medicineDrawerId}")
+    public ResponseEntity<ApiResponse<Void>> deleteMedicine(
+            @AuthenticationPrincipal String username,
+            @PathVariable Long medicineDrawerId
+    ) {
+        drawerService.deleteMedicine(username, medicineDrawerId);
+        return ApiResponse.success(SuccessCode.OK, null);
+    }
 }
