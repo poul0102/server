@@ -4,6 +4,7 @@ import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
 import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
+import dev.mps.domain.medicine.dto.UpdateMedicineReqDto;
 import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.entity.MedicineDrawer;
@@ -84,6 +85,26 @@ public class DrawerService {
 
         drawer.getMedicineDrawers().remove(medicineDrawer);
         medicineDrawerRepository.delete(medicineDrawer);
+    }
+
+    @Transactional
+    public MedicineDrawerResDto updateMedicine(String username, Long medicineDrawerId, UpdateMedicineReqDto updateMedicineReqDto) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
+
+        Drawer drawer = getOrCreateDrawer(user);
+
+        MedicineDrawer medicineDrawer = medicineDrawerRepository.findById(medicineDrawerId)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
+
+        if (!medicineDrawer.getDrawer().getId().equals(drawer.getId())) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST, "해당 약품을 보유하고 있지 않습니다.");
+        }
+
+        medicineDrawer.setExpirationDate(updateMedicineReqDto.expirationDate());
+        medicineDrawer.setQuantity(updateMedicineReqDto.quantity());
+
+        return MedicineDrawerResDto.from(medicineDrawer);
     }
 
     private Drawer getOrCreateDrawer(User user) {

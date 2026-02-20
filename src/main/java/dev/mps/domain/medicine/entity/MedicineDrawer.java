@@ -40,4 +40,12 @@ public class MedicineDrawer extends BaseEntity {
     public void addQuantity(int quantity) {
         this.quantity += quantity;
     }
+
+    public void setExpirationDate(LocalDateTime expirationDate) {
+        this.expirationDate = expirationDate;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
 }

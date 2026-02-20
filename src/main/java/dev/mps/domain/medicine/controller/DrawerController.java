@@ -4,6 +4,7 @@ import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
 import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
+import dev.mps.domain.medicine.dto.UpdateMedicineReqDto;
 import dev.mps.domain.medicine.service.DrawerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -44,5 +45,15 @@ public class DrawerController {
     ) {
         drawerService.deleteMedicine(username, medicineDrawerId);
         return ApiResponse.success(SuccessCode.OK, null);
+    }
+
+    @PutMapping("/medicines/{medicineDrawerId}")
+    public ResponseEntity<ApiResponse<MedicineDrawerResDto>> updateMedicine(
+            @AuthenticationPrincipal String username,
+            @PathVariable Long medicineDrawerId,
+            @RequestBody @Valid UpdateMedicineReqDto updateMedicineReqDto
+    ) {
+        MedicineDrawerResDto updated = drawerService.updateMedicine(username, medicineDrawerId, updateMedicineReqDto);
+        return ApiResponse.success(SuccessCode.OK, updated);
     }
 }
