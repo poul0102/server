@@ -15,4 +15,6 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
 
     @EntityGraph(attributePaths = {"medicine"})
     List<MedicineDrawer> findByDrawerOrderByExpirationDateAsc(Drawer drawer);
+
+    Optional<MedicineDrawer> findByIdAndDrawer(Long id, Drawer drawer);
 }

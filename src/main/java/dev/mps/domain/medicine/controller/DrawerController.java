@@ -16,12 +16,12 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/drawer/medicines")
+@RequestMapping("/api/drawer")
 public class DrawerController {
 
     private final DrawerService drawerService;
 
-    @PostMapping
+    @PostMapping("/medicines")
     public ResponseEntity<ApiResponse<Void>> addMedicine(
             @AuthenticationPrincipal String username,
             @RequestBody @Valid AddMedicineReqDto addMedicineReqDto
@@ -30,7 +30,7 @@ public class DrawerController {
         return ApiResponse.success(SuccessCode.CREATED, null);
     }
 
-    @GetMapping
+    @GetMapping("/medicines")
     public ResponseEntity<ApiResponse<List<MedicineDrawerResDto>>> getMyMedicines(
             @AuthenticationPrincipal String username
     ){
@@ -38,7 +38,7 @@ public class DrawerController {
         return ApiResponse.success(SuccessCode.OK, medicines);
     }
 
-    @DeleteMapping("/{medicineDrawerId}")
+    @DeleteMapping("/medicines/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<Void>> deleteMedicine(
             @AuthenticationPrincipal String username,
             @PathVariable Long medicineDrawerId
@@ -47,7 +47,7 @@ public class DrawerController {
         return ApiResponse.success(SuccessCode.DELETED, null);
     }
 
-    @PutMapping("/{medicineDrawerId}")
+    @PutMapping("/medicines/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<MedicineDrawerResDto>> updateMedicine(
             @AuthenticationPrincipal String username,
             @PathVariable Long medicineDrawerId,

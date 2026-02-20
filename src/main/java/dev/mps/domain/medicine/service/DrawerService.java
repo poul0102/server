@@ -85,30 +85,14 @@ public class DrawerService {
     }
 
     private Drawer getDrawerByUsername(String username) {
-        User user = userRepository.findByUsernameWithLock(username)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
 
-        return getOrCreateDrawer(user);
-    }
-
-    private MedicineDrawer getValidatedMedicineDrawer(Drawer drawer, Long medicineDrawerId) {
-        MedicineDrawer medicineDrawer = medicineDrawerRepository.findById(medicineDrawerId)
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
-
-        if (!medicineDrawer.getDrawer().getId().equals(drawer.getId())) {
-            throw new CustomException(ErrorCode.INVALID_REQUEST, "해당 약품을 보유하고 있지 않습니다.");
-        }
-
-        return medicineDrawer;
-    }
-
-    private Drawer getOrCreateDrawer(User user) {
-        if (user.getDrawer() == null) {
-            Drawer drawer = Drawer.create(user);
-            user.assignDrawer(drawer);
-            drawerRepository.save(drawer);
-        }
-
         return user.getDrawer();
+    }
+
+    private MedicineDrawer getValidatedMedicineDrawer(Drawer drawer, Long id) {
+        return medicineDrawerRepository.findByIdAndDrawer(id, drawer)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
     }
 }

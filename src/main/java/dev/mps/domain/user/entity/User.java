@@ -28,7 +28,7 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private Role role;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
     private Drawer drawer;
 
     public void updatePassword(String password) {
