@@ -32,7 +32,7 @@ public class DrawerController {
     public ResponseEntity<ApiResponse<Void>> addMedicine(
             @AuthenticationPrincipal String username,
             @RequestBody @Valid AddMedicineReqDto addMedicineReqDto
-    ){
+    ) {
         drawerService.addMedicine(username, addMedicineReqDto);
         return ApiResponse.success(SuccessCode.CREATED, null);
     }
@@ -40,7 +40,7 @@ public class DrawerController {
     @GetMapping("/medicines")
     public ResponseEntity<ApiResponse<List<MedicineDrawerResDto>>> getMyMedicines(
             @AuthenticationPrincipal String username
-    ){
+    ) {
         List<MedicineDrawerResDto> medicines = drawerService.getMedicines(username);
         return ApiResponse.success(SuccessCode.OK, medicines);
     }

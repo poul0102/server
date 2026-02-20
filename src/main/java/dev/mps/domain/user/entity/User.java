@@ -49,11 +49,12 @@ public class User extends BaseEntity {
     }
 
     public static User create(SignupReqDto dto, String encodedPassword) {
-        User user = new User();
-        user.username = dto.username();
-        user.password = encodedPassword;
-        user.name = dto.name();
-        user.role = Role.USER;
+        User user = User.builder()
+                .username(dto.username())
+                .password(encodedPassword)
+                .name(dto.name())
+                .role(Role.USER)
+                .build();
 
         Drawer drawer = Drawer.create(user);
         user.assignDrawer(drawer);
