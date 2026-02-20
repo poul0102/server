@@ -16,12 +16,12 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/drawer")
+@RequestMapping("/api/drawer/medicines")
 public class DrawerController {
 
     private final DrawerService drawerService;
 
-    @PostMapping("/medicines")
+    @PostMapping
     public ResponseEntity<ApiResponse<Void>> addMedicine(
             @AuthenticationPrincipal String username,
             @RequestBody @Valid AddMedicineReqDto addMedicineReqDto
@@ -38,22 +38,22 @@ public class DrawerController {
         return ApiResponse.success(SuccessCode.OK, medicines);
     }
 
-    @DeleteMapping("/medicines/{medicineDrawerId}")
+    @DeleteMapping("/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<Void>> deleteMedicine(
             @AuthenticationPrincipal String username,
             @PathVariable Long medicineDrawerId
     ) {
         drawerService.deleteMedicine(username, medicineDrawerId);
-        return ApiResponse.success(SuccessCode.OK, null);
+        return ApiResponse.success(SuccessCode.DELETED, null);
     }
 
-    @PutMapping("/medicines/{medicineDrawerId}")
+    @PutMapping("/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<MedicineDrawerResDto>> updateMedicine(
             @AuthenticationPrincipal String username,
             @PathVariable Long medicineDrawerId,
             @RequestBody @Valid UpdateMedicineReqDto updateMedicineReqDto
     ) {
         MedicineDrawerResDto updated = drawerService.updateMedicine(username, medicineDrawerId, updateMedicineReqDto);
-        return ApiResponse.success(SuccessCode.OK, updated);
+        return ApiResponse.success(SuccessCode.UPDATED, updated);
     }
 }

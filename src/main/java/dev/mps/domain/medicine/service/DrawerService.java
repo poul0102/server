@@ -76,7 +76,7 @@ public class DrawerService {
     public MedicineDrawerResDto updateMedicine(String username, Long medicineDrawerId, UpdateMedicineReqDto updateMedicineReqDto) {
         Drawer drawer = getDrawerByUsername(username);
         MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
-        
+
         medicineDrawer.setExpirationDate(updateMedicineReqDto.expirationDate());
         medicineDrawer.setQuantity(updateMedicineReqDto.quantity());
 
