@@ -57,8 +57,9 @@ public class DrawerService {
     public List<MedicineDrawerResDto> getMedicines(String username) {
         Drawer drawer = getDrawerByUsername(username);
 
-        return drawer.getMedicineDrawers().stream()
-                .sorted(Comparator.comparing(MedicineDrawer::getExpirationDate))
+        List<MedicineDrawer> medicineDrawers = medicineDrawerRepository.findByDrawerOrderByExpirationDateAsc(drawer);
+
+        return medicineDrawers.stream()
                 .map(MedicineDrawerResDto::from)
                 .toList();
     }
