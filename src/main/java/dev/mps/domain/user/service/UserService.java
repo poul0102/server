@@ -2,9 +2,7 @@ package dev.mps.domain.user.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
-import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.user.dto.SignupReqDto;
-import dev.mps.domain.user.entity.Role;
 import dev.mps.domain.user.entity.User;
 import dev.mps.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,16 +21,9 @@ public class UserService {
 
     public void signup(SignupReqDto signupReqDto) {
         try {
-            User user = User.builder()
-                    .username(signupReqDto.username())
-                    .password(passwordEncoder.encode(signupReqDto.password()))
-                    .name(signupReqDto.name())
-                    .role(Role.USER)
-                    .build();
+            String encodedPassword = passwordEncoder.encode(signupReqDto.password());
 
-            Drawer drawer = Drawer.create();
-
-            user.assignDrawer(drawer);
+            User user = User.create(signupReqDto, encodedPassword);
 
             userRepository.save(user);
         } catch (DataIntegrityViolationException e) {

@@ -33,7 +33,7 @@ public class MedicineDrawer extends BaseEntity {
         this.quantity = quantity;
     }
 
-    public void setDrawer(Drawer drawer) {
+    public void assignDrawer(Drawer drawer) {
         this.drawer = drawer;
     }
 
@@ -41,11 +41,8 @@ public class MedicineDrawer extends BaseEntity {
         this.quantity += quantity;
     }
 
-    public void setExpirationDate(LocalDateTime expirationDate) {
+    public void update(LocalDateTime expirationDate, int quantity) {
         this.expirationDate = expirationDate;
-    }
-
-    public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
 }

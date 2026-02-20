@@ -2,6 +2,7 @@ package dev.mps.domain.user.entity;
 
 import dev.mps.common.BaseEntity;
 import dev.mps.domain.medicine.entity.Drawer;
+import dev.mps.domain.user.dto.SignupReqDto;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -44,6 +45,19 @@ public class User extends BaseEntity {
 
     public void assignDrawer(Drawer drawer) {
         this.drawer = drawer;
-        drawer.setUser(this);
+        drawer.assignUser(this);
+    }
+
+    public static User create(SignupReqDto dto, String encodedPassword) {
+        User user = new User();
+        user.username = dto.username();
+        user.password = encodedPassword;
+        user.name = dto.name();
+        user.role = Role.USER;
+
+        Drawer drawer = Drawer.create(user);
+        user.assignDrawer(drawer);
+
+        return user;
     }
 }

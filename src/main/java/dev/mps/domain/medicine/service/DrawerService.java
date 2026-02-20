@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -69,8 +68,7 @@ public class DrawerService {
         Drawer drawer = getDrawerByUsername(username);
         MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
 
-        drawer.getMedicineDrawers().remove(medicineDrawer);
-        medicineDrawerRepository.delete(medicineDrawer);
+        drawer.removeMedicine(medicineDrawer);
     }
 
     @Transactional
@@ -78,14 +76,16 @@ public class DrawerService {
         Drawer drawer = getDrawerByUsername(username);
         MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
 
-        medicineDrawer.setExpirationDate(updateMedicineReqDto.expirationDate());
-        medicineDrawer.setQuantity(updateMedicineReqDto.quantity());
+        medicineDrawer.update(
+                updateMedicineReqDto.expirationDate(),
+                updateMedicineReqDto.quantity()
+        );
 
         return MedicineDrawerResDto.from(medicineDrawer);
     }
 
     private Drawer getDrawerByUsername(String username) {
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.findByUsernameWithLock(username)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
 
         return getOrCreateDrawer(user);
@@ -104,7 +104,7 @@ public class DrawerService {
 
     private Drawer getOrCreateDrawer(User user) {
         if (user.getDrawer() == null) {
-            Drawer drawer = Drawer.create();
+            Drawer drawer = Drawer.create(user);
             user.assignDrawer(drawer);
             drawerRepository.save(drawer);
         }

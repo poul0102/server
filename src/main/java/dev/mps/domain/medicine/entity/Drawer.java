@@ -20,19 +20,26 @@ public class Drawer extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    public void setUser(User user) {
+    @OneToMany(mappedBy = "drawer", cascade = CascadeType.ALL, orphanRemoval = true)
+    private final List<MedicineDrawer> medicineDrawers = new ArrayList<>();
+
+    public void assignUser(User user) {
         this.user = user;
     }
 
-    @OneToMany(mappedBy = "drawer", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<MedicineDrawer> medicineDrawers = new ArrayList<>();
-
     public void addMedicine(MedicineDrawer medicineDrawer) {
         medicineDrawers.add(medicineDrawer);
-        medicineDrawer.setDrawer(this);
+        medicineDrawer.assignDrawer(this);
     }
 
-    public static Drawer create() {
-        return new Drawer();
+    public void removeMedicine(MedicineDrawer medicineDrawer) {
+        medicineDrawers.remove(medicineDrawer);
+        medicineDrawer.assignDrawer(null);
+    }
+
+    public static Drawer create(User user) {
+        Drawer drawer = new Drawer();
+        drawer.assignUser(user);
+        return drawer;
     }
 }
