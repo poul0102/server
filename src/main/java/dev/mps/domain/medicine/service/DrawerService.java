@@ -88,7 +88,12 @@ public class DrawerService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
 
-        return user.getDrawer();
+        Drawer drawer = user.getDrawer();
+        if (drawer == null) {
+            throw new CustomException(ErrorCode.ENTITY_NOT_FOUND, "사용자의 약품 서랍을 찾을 수 없습니다.");
+        }
+
+        return drawer;
     }
 
     private MedicineDrawer getValidatedMedicineDrawer(Drawer drawer, Long id) {
