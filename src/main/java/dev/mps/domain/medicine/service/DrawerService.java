@@ -8,7 +8,6 @@ import dev.mps.domain.medicine.dto.UpdateMedicineReqDto;
 import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.entity.MedicineDrawer;
-import dev.mps.domain.medicine.repository.DrawerRepository;
 import dev.mps.domain.medicine.repository.MedicineDrawerRepository;
 import dev.mps.domain.medicine.repository.MedicineRepository;
 import dev.mps.domain.user.entity.User;
@@ -27,7 +26,6 @@ public class DrawerService {
 
     private final UserRepository userRepository;
     private final MedicineRepository medicineRepository;
-    private final DrawerRepository drawerRepository;
     private final MedicineDrawerRepository medicineDrawerRepository;
 
     public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
