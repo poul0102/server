@@ -3,15 +3,15 @@ package dev.mps.domain.medicine.controller;
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
+import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
 import dev.mps.domain.medicine.service.DrawerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -27,5 +27,13 @@ public class DrawerController {
     ){
         drawerService.addMedicine(username, addMedicineReqDto);
         return ApiResponse.success(SuccessCode.CREATED, null);
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<MedicineDrawerResDto>>> getMyMedicines(
+            @AuthenticationPrincipal String username
+    ){
+        List<MedicineDrawerResDto> medicines = drawerService.getMedicines(username);
+        return ApiResponse.success(SuccessCode.OK, medicines);
     }
 }
