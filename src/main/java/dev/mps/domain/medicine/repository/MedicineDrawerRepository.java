@@ -22,13 +22,20 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
     Optional<MedicineDrawer> findByIdAndDrawer(Long id, Drawer drawer);
 
     @EntityGraph(attributePaths = {"medicine"})
-    Page<MedicineDrawer> findByDrawerAndMedicineItemNameContainingIgnoreCaseOrderByExpirationDateAsc(Drawer drawer, String keyword, Pageable pageable);
+    @Query("""
+            select md
+            from MedicineDrawer md
+            where md.drawer = :drawer
+                and lower(md.medicine.itemName) like lower(concat('%', :keyword, '%')) escape '\\'
+            order by md.expirationDate asc
+            """)
+    Page<MedicineDrawer> searchByDrawerAndItemName(Drawer drawer, String keyword, Pageable pageable);
 
     @Query("""
             select distinct md.medicine.itemName
             from MedicineDrawer md
             where md.drawer = :drawer
-                and lower(md.medicine.itemName) like lower(concat(:keyword, '%'))
+                and lower(md.medicine.itemName) like lower(concat(:keyword, '%')) escape '\\'
             order by md.medicine.itemName asc
             """)
     Slice<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);

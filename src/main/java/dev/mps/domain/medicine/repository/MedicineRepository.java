@@ -12,12 +12,17 @@ import java.util.Optional;
 public interface MedicineRepository extends JpaRepository<Medicine, Long> {
     Optional<Medicine> findByItemSeq(String itemSeq);
 
-    Page<Medicine> findByItemNameContainingIgnoreCase(String keyword, Pageable pageable);
+    @Query("""
+            select m
+            from Medicine m
+            where lower(m.itemName) like lower(concat('%', :keyword, '%')) escape '\\'
+            """)
+    Page<Medicine> searchByItemName(String keyword, Pageable pageable);
 
     @Query("""
             select distinct m.itemName
             from Medicine m
-            where lower(m.itemName) like lower(concat(:keyword, '%'))
+            where lower(m.itemName) like lower(concat(:keyword, '%')) escape '\\'
             order by m.itemName asc
             """)
     Slice<String> findMedicineNamesForAutoComplete(String keyword, Pageable pageable);

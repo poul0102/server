@@ -69,8 +69,8 @@ public class DrawerService {
         } else if (normalized.length() < MIN_KEYWORD_LENGTH) {
             return Page.empty(pageable);
         } else {
-            result = medicineDrawerRepository
-                    .findByDrawerAndMedicineItemNameContainingIgnoreCaseOrderByExpirationDateAsc(drawer, normalized, pageable);
+            String escaped = escapeLike(normalized);
+            result = medicineDrawerRepository.searchByDrawerAndItemName(drawer, escaped, pageable);
         }
 
         return result.map(MedicineDrawerResDto::from);
@@ -102,9 +102,10 @@ public class DrawerService {
         Drawer drawer = getDrawerByUsername(username);
 
         String normalized = (keyword == null) ? "" : keyword.trim();
+        String escaped = escapeLike(normalized);
 
         return medicineDrawerRepository
-                .findDistinctMedicineNamesForAutoComplete(drawer, normalized, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
+                .findDistinctMedicineNamesForAutoComplete(drawer, escaped, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
                 .getContent()
                 .stream()
                 .map(AutoCompleteDto::from)
@@ -126,5 +127,12 @@ public class DrawerService {
     private MedicineDrawer getValidatedMedicineDrawer(Drawer drawer, Long id) {
         return medicineDrawerRepository.findByIdAndDrawer(id, drawer)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
+    }
+
+    private String escapeLike(String keyword) {
+        return keyword
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 }

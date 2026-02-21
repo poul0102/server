@@ -32,7 +32,8 @@ public class MedicineQueryService {
         } else if (normalized.length() < MIN_KEYWORD_LENGTH) {
             return Page.empty(pageable);
         } else {
-            result = medicineRepository.findByItemNameContainingIgnoreCase(normalized, pageable);
+            String escaped = escapeLike(normalized);
+            result = medicineRepository.searchByItemName(escaped, pageable);
         }
 
         return result.map(MedicineListResDto::from);
@@ -40,12 +41,20 @@ public class MedicineQueryService {
 
     public List<AutoCompleteDto> autoComplete(String keyword) {
         String normalized = (keyword == null) ? "" : keyword.trim();
+        String escaped = escapeLike(normalized);
 
         return medicineRepository
-                .findMedicineNamesForAutoComplete(normalized, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
+                .findMedicineNamesForAutoComplete(escaped, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
                 .getContent()
                 .stream()
                 .map(AutoCompleteDto::from)
                 .toList();
+    }
+
+    private String escapeLike(String keyword) {
+        return keyword
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 }
