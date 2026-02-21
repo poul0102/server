@@ -1,12 +1,16 @@
 package dev.mps.domain.medicine.service;
 
+import dev.mps.domain.medicine.dto.MedicineAutoCompleteDto;
 import dev.mps.domain.medicine.dto.MedicineListResDto;
+import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.repository.MedicineRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -15,7 +19,35 @@ public class MedicineQueryService {
 
     private final MedicineRepository medicineRepository;
 
-    public Page<MedicineListResDto> getMedicines(Pageable pageable) {
-        return medicineRepository.findAll(pageable).map(MedicineListResDto::from);
+    private static final int MIN_KEYWORD_LENGTH = 2;
+
+    public Page<MedicineListResDto> getMedicines(String keyword, Pageable pageable) {
+        String normalized = (keyword == null) ? "" : keyword.trim();
+
+        Page<Medicine> result;
+
+        if (normalized.isEmpty()) {
+            result = medicineRepository.findAll(pageable);
+        } else if (normalized.length() < MIN_KEYWORD_LENGTH) {
+            return Page.empty(pageable);
+        } else {
+            result = medicineRepository.findByItemNameContainingIgnoreCase(normalized, pageable);
+        }
+
+        return result.map(MedicineListResDto::from);
+    }
+
+    public List<MedicineAutoCompleteDto> autoComplete(String keyword) {
+        String normalized = (keyword == null) ? "" : keyword.trim();
+
+        if (normalized.length() < MIN_KEYWORD_LENGTH) {
+            return List.of();
+        }
+
+        return medicineRepository
+                .findTop10ByItemNameContainingIgnoreCase(normalized)
+                .stream()
+                .map(MedicineAutoCompleteDto::from)
+                .toList();
     }
 }

@@ -2,6 +2,7 @@ package dev.mps.domain.medicine.controller;
 
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
+import dev.mps.domain.medicine.dto.MedicineAutoCompleteDto;
 import dev.mps.domain.medicine.dto.MedicineDetailResDto;
 import dev.mps.domain.medicine.dto.MedicineListResDto;
 import dev.mps.domain.medicine.entity.Medicine;
@@ -13,10 +14,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,16 +28,16 @@ public class MedicineController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<MedicineListResDto>>> getMedicines(
+            @RequestParam(required = false) String keyword,
             @PageableDefault(
                     size = 20,
                     sort = Medicine.ID_FIELD,
                     direction = Sort.Direction.ASC
             )Pageable pageable
     ) {
-        return ApiResponse.success(
-                SuccessCode.OK,
-                medicineQueryService.getMedicines(pageable)
-        );
+        Page<MedicineListResDto> result = medicineQueryService.getMedicines(keyword, pageable);
+
+        return ApiResponse.success(SuccessCode.OK, result);
     }
 
     @GetMapping("/{id}")
@@ -48,5 +48,12 @@ public class MedicineController {
                 SuccessCode.OK,
                 medicineDetailService.getMedicine(id)
         );
+    }
+
+    @GetMapping("/autocomplete")
+    public ResponseEntity<ApiResponse<List<MedicineAutoCompleteDto>>> autoComplete(
+            @RequestParam String keyword
+    ) {
+        return ApiResponse.success(SuccessCode.OK, medicineQueryService.autoComplete(keyword));
     }
 }
