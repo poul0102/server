@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
+import static dev.mps.common.util.SearchUtils.escapeLike;
 
 import java.util.List;
 import java.util.Optional;
@@ -127,12 +128,5 @@ public class DrawerService {
     private MedicineDrawer getValidatedMedicineDrawer(Drawer drawer, Long id) {
         return medicineDrawerRepository.findByIdAndDrawer(id, drawer)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
-    }
-
-    private String escapeLike(String keyword) {
-        return keyword
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
     }
 }

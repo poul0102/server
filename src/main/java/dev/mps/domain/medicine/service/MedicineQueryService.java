@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
+import static dev.mps.common.util.SearchUtils.escapeLike;
 
 import java.util.List;
 
@@ -49,12 +50,5 @@ public class MedicineQueryService {
                 .stream()
                 .map(AutoCompleteDto::from)
                 .toList();
-    }
-
-    private String escapeLike(String keyword) {
-        return keyword
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
     }
 }
