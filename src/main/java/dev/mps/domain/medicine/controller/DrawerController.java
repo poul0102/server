@@ -27,6 +27,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
+import static dev.mps.common.constant.SearchConstants.MAX_KEYWORD_LENGTH;
+
 import java.util.List;
 
 @RestController
@@ -49,7 +52,7 @@ public class DrawerController {
     @GetMapping("/medicines")
     public ResponseEntity<ApiResponse<Page<MedicineDrawerResDto>>> getMyMedicines(
             @AuthenticationPrincipal String username,
-            @RequestParam(required = false) @Size(max = 50) String keyword,
+            @RequestParam(required = false) @Size(max = MAX_KEYWORD_LENGTH) String keyword,
             @PageableDefault(
                     size = 20,
                     sort = "expirationDate",
@@ -84,7 +87,7 @@ public class DrawerController {
     @GetMapping("/medicines/autocomplete")
     public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
             @AuthenticationPrincipal String username,
-            @RequestParam @Size(min = 2, max = 50) String keyword
+            @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, drawerService.autoComplete(username, keyword));
     }

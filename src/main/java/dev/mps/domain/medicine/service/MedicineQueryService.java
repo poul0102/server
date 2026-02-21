@@ -10,6 +10,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
+import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
+
 import java.util.List;
 
 @Service
@@ -18,8 +21,6 @@ import java.util.List;
 public class MedicineQueryService {
 
     private final MedicineRepository medicineRepository;
-
-    private static final int MIN_KEYWORD_LENGTH = 2;
 
     public Page<MedicineListResDto> getMedicines(String keyword, Pageable pageable) {
         String normalized = (keyword == null) ? "" : keyword.trim();
@@ -41,7 +42,7 @@ public class MedicineQueryService {
         String normalized = keyword.trim();
 
         return medicineRepository
-                .findMedicineNamesForAutoComplete(normalized, Pageable.ofSize(10))
+                .findMedicineNamesForAutoComplete(normalized, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
                 .getContent()
                 .stream()
                 .map(AutoCompleteDto::from)

@@ -22,6 +22,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
+import static dev.mps.common.constant.SearchConstants.MAX_KEYWORD_LENGTH;
+
 import java.util.List;
 
 @RestController
@@ -35,7 +38,7 @@ public class MedicineController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<MedicineListResDto>>> getMedicines(
-            @RequestParam(required = false) @Size(max = 50) String keyword,
+            @RequestParam(required = false) @Size(max = MAX_KEYWORD_LENGTH) String keyword,
             @PageableDefault(
                     size = 20,
                     sort = Medicine.ID_FIELD,
@@ -59,7 +62,7 @@ public class MedicineController {
 
     @GetMapping("/autocomplete")
     public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
-            @RequestParam @Size(min = 2, max = 50) String keyword
+            @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, medicineQueryService.autoComplete(keyword));
     }

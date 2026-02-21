@@ -19,6 +19,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
+import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -30,8 +33,6 @@ public class DrawerService {
     private final UserRepository userRepository;
     private final MedicineRepository medicineRepository;
     private final MedicineDrawerRepository medicineDrawerRepository;
-
-    private static final int MIN_KEYWORD_LENGTH = 2;
 
     public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
         Drawer drawer = getDrawerByUsername(username);
@@ -103,7 +104,7 @@ public class DrawerService {
         String normalized = keyword.trim();
 
         return medicineDrawerRepository
-                .findDistinctMedicineNamesForAutoComplete(drawer, normalized, Pageable.ofSize(10))
+                .findDistinctMedicineNamesForAutoComplete(drawer, normalized, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
                 .getContent()
                 .stream()
                 .map(AutoCompleteDto::from)
