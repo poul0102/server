@@ -8,9 +8,11 @@ import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
 import dev.mps.domain.medicine.dto.UpdateMedicineReqDto;
 import dev.mps.domain.medicine.service.DrawerService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -37,8 +39,12 @@ public class DrawerController {
     @GetMapping("/medicines")
     public ResponseEntity<ApiResponse<Page<MedicineDrawerResDto>>> getMyMedicines(
             @AuthenticationPrincipal String username,
-            @RequestParam(required = false) String keyword,
-            @PageableDefault(size = 20) Pageable pageable
+            @RequestParam(required = false) @Size(max = 50) String keyword,
+            @PageableDefault(
+                    size = 20,
+                    sort = "expirationDate",
+                    direction = Sort.Direction.ASC
+            ) Pageable pageable
     ) {
         Page<MedicineDrawerResDto> result =
                 drawerService.getMedicines(username, keyword, pageable);
@@ -68,7 +74,7 @@ public class DrawerController {
     @GetMapping("/medicines/autocomplete")
     public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
             @AuthenticationPrincipal String username,
-            @RequestParam String keyword
+            @RequestParam @Size(max = 50) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, drawerService.autoComplete(username, keyword));
     }

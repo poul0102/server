@@ -8,6 +8,7 @@ import dev.mps.domain.medicine.dto.MedicineListResDto;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.service.MedicineDetailService;
 import dev.mps.domain.medicine.service.MedicineQueryService;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,7 +29,7 @@ public class MedicineController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<Page<MedicineListResDto>>> getMedicines(
-            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) @Size(max = 50) String keyword,
             @PageableDefault(
                     size = 20,
                     sort = Medicine.ID_FIELD,
@@ -52,7 +53,7 @@ public class MedicineController {
 
     @GetMapping("/autocomplete")
     public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
-            @RequestParam String keyword
+            @RequestParam @Size(max = 50) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, medicineQueryService.autoComplete(keyword));
     }
