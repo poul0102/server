@@ -15,9 +15,9 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
     Page<Medicine> findByItemNameContainingIgnoreCase(String keyword, Pageable pageable);
 
     @Query("""
-            select m.itemName
+            select distinct m.itemName
             from Medicine m
-            where lower(m.itemName) like lower(concat('%', :keyword, '%'))
+            where lower(m.itemName) like lower(concat(:keyword, '%'))
             order by m.itemName asc
             """)
     Slice<String> findMedicineNamesForAutoComplete(String keyword, Pageable pageable);

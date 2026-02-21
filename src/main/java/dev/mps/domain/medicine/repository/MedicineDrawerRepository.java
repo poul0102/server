@@ -28,7 +28,7 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
             select distinct md.medicine.itemName
             from MedicineDrawer md
             where md.drawer = :drawer
-                and lower(md.medicine.itemName) like lower(concat('%', :keyword, '%'))
+                and lower(md.medicine.itemName) like lower(concat(:keyword, '%'))
             order by md.medicine.itemName asc
             """)
     Slice<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);
