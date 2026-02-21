@@ -101,7 +101,7 @@ public class DrawerService {
     public List<AutoCompleteDto> autoComplete(String username, String keyword) {
         Drawer drawer = getDrawerByUsername(username);
 
-        String normalized = keyword.trim();
+        String normalized = (keyword == null) ? "" : keyword.trim();
 
         return medicineDrawerRepository
                 .findDistinctMedicineNamesForAutoComplete(drawer, normalized, Pageable.ofSize(AUTOCOMPLETE_LIMIT))
