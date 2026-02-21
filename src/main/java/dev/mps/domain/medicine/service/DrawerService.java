@@ -3,6 +3,7 @@ package dev.mps.domain.medicine.service;
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
+import dev.mps.domain.medicine.dto.AutoCompleteDto;
 import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
 import dev.mps.domain.medicine.dto.UpdateMedicineReqDto;
 import dev.mps.domain.medicine.entity.Drawer;
@@ -13,6 +14,8 @@ import dev.mps.domain.medicine.repository.MedicineRepository;
 import dev.mps.domain.user.entity.User;
 import dev.mps.domain.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +30,8 @@ public class DrawerService {
     private final UserRepository userRepository;
     private final MedicineRepository medicineRepository;
     private final MedicineDrawerRepository medicineDrawerRepository;
+
+    private static final int MIN_KEYWORD_LENGTH = 2;
 
     public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
         Drawer drawer = getDrawerByUsername(username);
@@ -51,14 +56,23 @@ public class DrawerService {
     }
 
     @Transactional(readOnly = true)
-    public List<MedicineDrawerResDto> getMedicines(String username) {
+    public Page<MedicineDrawerResDto> getMedicines(String username, String keyword, Pageable pageable) {
         Drawer drawer = getDrawerByUsername(username);
 
-        List<MedicineDrawer> medicineDrawers = medicineDrawerRepository.findByDrawerOrderByExpirationDateAsc(drawer);
+        String normalized = (keyword == null) ? "" : keyword.trim();
 
-        return medicineDrawers.stream()
-                .map(MedicineDrawerResDto::from)
-                .toList();
+        Page<MedicineDrawer> result;
+
+        if (normalized.isEmpty()) {
+            result = medicineDrawerRepository.findByDrawerOrderByExpirationDateAsc(drawer, pageable);
+        } else if (normalized.length() < MIN_KEYWORD_LENGTH) {
+            return Page.empty(pageable);
+        } else {
+            result = medicineDrawerRepository
+                    .findByDrawerAndMedicineItemNameContainingIgnoreCaseOrderByExpirationDateAsc(drawer, normalized, pageable);
+        }
+
+        return result.map(MedicineDrawerResDto::from);
     }
 
     @Transactional
@@ -80,6 +94,23 @@ public class DrawerService {
         );
 
         return MedicineDrawerResDto.from(medicineDrawer);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AutoCompleteDto> autoComplete(String username, String keyword) {
+        Drawer drawer = getDrawerByUsername(username);
+
+        String normalized = (keyword == null) ? "" : keyword.trim();
+
+        if (normalized.length() < MIN_KEYWORD_LENGTH) {
+            return List.of();
+        }
+
+        return medicineDrawerRepository
+                .findDistinctMedicineNamesForAutoComplete(drawer, normalized, Pageable.ofSize(10))
+                .stream()
+                .map(AutoCompleteDto::from)
+                .toList();
     }
 
     private Drawer getDrawerByUsername(String username) {

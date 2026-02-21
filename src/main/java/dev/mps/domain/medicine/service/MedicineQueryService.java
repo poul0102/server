@@ -1,6 +1,6 @@
 package dev.mps.domain.medicine.service;
 
-import dev.mps.domain.medicine.dto.MedicineAutoCompleteDto;
+import dev.mps.domain.medicine.dto.AutoCompleteDto;
 import dev.mps.domain.medicine.dto.MedicineListResDto;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.repository.MedicineRepository;
@@ -37,7 +37,7 @@ public class MedicineQueryService {
         return result.map(MedicineListResDto::from);
     }
 
-    public List<MedicineAutoCompleteDto> autoComplete(String keyword) {
+    public List<AutoCompleteDto> autoComplete(String keyword) {
         String normalized = (keyword == null) ? "" : keyword.trim();
 
         if (normalized.length() < MIN_KEYWORD_LENGTH) {
@@ -45,9 +45,9 @@ public class MedicineQueryService {
         }
 
         return medicineRepository
-                .findTop10ByItemNameContainingIgnoreCase(normalized)
+                .findMedicineNamesForAutoComplete(normalized, Pageable.ofSize(10))
                 .stream()
-                .map(MedicineAutoCompleteDto::from)
+                .map(AutoCompleteDto::from)
                 .toList();
     }
 }

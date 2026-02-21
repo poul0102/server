@@ -3,8 +3,11 @@ package dev.mps.domain.medicine.repository;
 import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.entity.MedicineDrawer;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -14,7 +17,19 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
     Optional<MedicineDrawer> findByDrawerAndMedicineAndExpirationDate(Drawer drawer, Medicine medicine, LocalDateTime expirationDate);
 
     @EntityGraph(attributePaths = {"medicine"})
-    List<MedicineDrawer> findByDrawerOrderByExpirationDateAsc(Drawer drawer);
+    Page<MedicineDrawer> findByDrawerOrderByExpirationDateAsc(Drawer drawer, Pageable pageable);
 
     Optional<MedicineDrawer> findByIdAndDrawer(Long id, Drawer drawer);
+
+    @EntityGraph(attributePaths = {"medicine"})
+    Page<MedicineDrawer> findByDrawerAndMedicineItemNameContainingIgnoreCaseOrderByExpirationDateAsc(Drawer drawer, String keyword, Pageable pageable);
+
+    @Query("""
+            select distinct md.medicine.itemName
+            from MedicineDrawer md
+            where md.drawer = :drawer
+                and lower(md.medicine.itemName) like lower(concat('%', :keyword, '%'))
+            order by md.medicine.itemName asc
+            """)
+    List<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);
 }

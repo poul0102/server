@@ -2,7 +2,7 @@ package dev.mps.domain.medicine.controller;
 
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
-import dev.mps.domain.medicine.dto.MedicineAutoCompleteDto;
+import dev.mps.domain.medicine.dto.AutoCompleteDto;
 import dev.mps.domain.medicine.dto.MedicineDetailResDto;
 import dev.mps.domain.medicine.dto.MedicineListResDto;
 import dev.mps.domain.medicine.entity.Medicine;
@@ -33,7 +33,7 @@ public class MedicineController {
                     size = 20,
                     sort = Medicine.ID_FIELD,
                     direction = Sort.Direction.ASC
-            )Pageable pageable
+            ) Pageable pageable
     ) {
         Page<MedicineListResDto> result = medicineQueryService.getMedicines(keyword, pageable);
 
@@ -51,7 +51,7 @@ public class MedicineController {
     }
 
     @GetMapping("/autocomplete")
-    public ResponseEntity<ApiResponse<List<MedicineAutoCompleteDto>>> autoComplete(
+    public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
             @RequestParam String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, medicineQueryService.autoComplete(keyword));
