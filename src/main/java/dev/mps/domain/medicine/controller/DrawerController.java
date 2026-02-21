@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import java.util.List;
 
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping("/api/drawer")
 public class DrawerController {
@@ -82,7 +84,7 @@ public class DrawerController {
     @GetMapping("/medicines/autocomplete")
     public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
             @AuthenticationPrincipal String username,
-            @RequestParam @Size(max = 50) String keyword
+            @RequestParam @Size(min = 2, max = 50) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, drawerService.autoComplete(username, keyword));
     }

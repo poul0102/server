@@ -38,11 +38,7 @@ public class MedicineQueryService {
     }
 
     public List<AutoCompleteDto> autoComplete(String keyword) {
-        String normalized = (keyword == null) ? "" : keyword.trim();
-
-        if (normalized.length() < MIN_KEYWORD_LENGTH) {
-            return List.of();
-        }
+        String normalized = keyword.trim();
 
         return medicineRepository
                 .findMedicineNamesForAutoComplete(normalized, Pageable.ofSize(10))
