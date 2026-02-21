@@ -3,6 +3,8 @@ package dev.mps.domain.medicine.service;
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
+import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
+import dev.mps.domain.medicine.dto.UpdateMedicineReqDto;
 import dev.mps.domain.medicine.entity.Drawer;
 import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.entity.MedicineDrawer;
@@ -14,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -26,10 +29,7 @@ public class DrawerService {
     private final MedicineDrawerRepository medicineDrawerRepository;
 
     public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
-
-        Drawer drawer = user.getOrCreateDrawer();
+        Drawer drawer = getDrawerByUsername(username);
 
         Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
@@ -48,5 +48,54 @@ public class DrawerService {
                     drawer.addMedicine(medicineDrawer);
                 }
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<MedicineDrawerResDto> getMedicines(String username) {
+        Drawer drawer = getDrawerByUsername(username);
+
+        List<MedicineDrawer> medicineDrawers = medicineDrawerRepository.findByDrawerOrderByExpirationDateAsc(drawer);
+
+        return medicineDrawers.stream()
+                .map(MedicineDrawerResDto::from)
+                .toList();
+    }
+
+    @Transactional
+    public void deleteMedicine(String username, Long medicineDrawerId) {
+        Drawer drawer = getDrawerByUsername(username);
+        MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
+
+        drawer.removeMedicine(medicineDrawer);
+    }
+
+    @Transactional
+    public MedicineDrawerResDto updateMedicine(String username, Long medicineDrawerId, UpdateMedicineReqDto updateMedicineReqDto) {
+        Drawer drawer = getDrawerByUsername(username);
+        MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
+
+        medicineDrawer.update(
+                updateMedicineReqDto.expirationDate(),
+                updateMedicineReqDto.quantity()
+        );
+
+        return MedicineDrawerResDto.from(medicineDrawer);
+    }
+
+    private Drawer getDrawerByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
+
+        Drawer drawer = user.getDrawer();
+        if (drawer == null) {
+            throw new CustomException(ErrorCode.ENTITY_NOT_FOUND, "사용자의 약품 서랍을 찾을 수 없습니다.");
+        }
+
+        return drawer;
+    }
+
+    private MedicineDrawer getValidatedMedicineDrawer(Drawer drawer, Long id) {
+        return medicineDrawerRepository.findByIdAndDrawer(id, drawer)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
     }
 }

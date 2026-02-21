@@ -2,6 +2,7 @@ package dev.mps.domain.user.entity;
 
 import dev.mps.common.BaseEntity;
 import dev.mps.domain.medicine.entity.Drawer;
+import dev.mps.domain.user.dto.SignupReqDto;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -27,7 +28,7 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private Role role;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL,  orphanRemoval = true)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
     private Drawer drawer;
 
     public void updatePassword(String password) {
@@ -44,15 +45,20 @@ public class User extends BaseEntity {
 
     public void assignDrawer(Drawer drawer) {
         this.drawer = drawer;
-        drawer.setUser(this);
+        drawer.assignUser(this);
     }
 
-    public Drawer getOrCreateDrawer() {
-        if (this.drawer == null) {
-            Drawer drawer = Drawer.create();
-            this.assignDrawer(drawer);
-        }
+    public static User create(SignupReqDto dto, String encodedPassword) {
+        User user = User.builder()
+                .username(dto.username())
+                .password(encodedPassword)
+                .name(dto.name())
+                .role(Role.USER)
+                .build();
 
-        return this.drawer;
+        Drawer drawer = Drawer.create(user);
+        user.assignDrawer(drawer);
+
+        return user;
     }
 }
