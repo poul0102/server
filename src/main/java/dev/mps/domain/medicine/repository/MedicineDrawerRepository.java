@@ -5,12 +5,12 @@ import dev.mps.domain.medicine.entity.Medicine;
 import dev.mps.domain.medicine.entity.MedicineDrawer;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Optional;
 
 public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, Long> {
@@ -31,5 +31,5 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
                 and lower(md.medicine.itemName) like lower(concat('%', :keyword, '%'))
             order by md.medicine.itemName asc
             """)
-    List<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);
+    Slice<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);
 }

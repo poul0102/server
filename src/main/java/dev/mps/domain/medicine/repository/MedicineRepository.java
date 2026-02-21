@@ -3,10 +3,10 @@ package dev.mps.domain.medicine.repository;
 import dev.mps.domain.medicine.entity.Medicine;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface MedicineRepository extends JpaRepository<Medicine, Long> {
@@ -20,5 +20,5 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
             where lower(m.itemName) like lower(concat('%', :keyword, '%'))
             order by m.itemName asc
             """)
-    List<String> findMedicineNamesForAutoComplete(String keyword, Pageable pageable);
+    Slice<String> findMedicineNamesForAutoComplete(String keyword, Pageable pageable);
 }

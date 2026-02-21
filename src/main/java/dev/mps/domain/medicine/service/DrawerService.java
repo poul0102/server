@@ -108,6 +108,7 @@ public class DrawerService {
 
         return medicineDrawerRepository
                 .findDistinctMedicineNamesForAutoComplete(drawer, normalized, Pageable.ofSize(10))
+                .getContent()
                 .stream()
                 .map(AutoCompleteDto::from)
                 .toList();

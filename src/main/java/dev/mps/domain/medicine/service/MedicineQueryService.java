@@ -46,6 +46,7 @@ public class MedicineQueryService {
 
         return medicineRepository
                 .findMedicineNamesForAutoComplete(normalized, Pageable.ofSize(10))
+                .getContent()
                 .stream()
                 .map(AutoCompleteDto::from)
                 .toList();
