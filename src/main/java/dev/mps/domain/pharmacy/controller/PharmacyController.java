@@ -41,7 +41,7 @@ public class PharmacyController {
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<PharmacyLocationResDto>> searchPharmacy(
-            @RequestParam String keyword
+            @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacies(keyword));
     }
