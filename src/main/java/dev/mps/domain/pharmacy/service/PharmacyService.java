@@ -43,7 +43,7 @@ public class PharmacyService {
         return PharmacyDetailResDto.from(pharmacy);
     }
 
-    public PharmacyLocationResDto searchPharmacies(String keyword) {
+    public PharmacyLocationResDto searchPharmacy(String keyword) {
         String normalized = (keyword == null) ? "" : keyword.trim();
 
         List<Pharmacy> pharmacies = pharmacyRepository.findByNameIgnoreCase(normalized);

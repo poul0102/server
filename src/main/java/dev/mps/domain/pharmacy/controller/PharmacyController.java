@@ -52,7 +52,7 @@ public class PharmacyController {
     public ResponseEntity<ApiResponse<PharmacyLocationResDto>> searchPharmacy(
             @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
     ) {
-        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacies(keyword));
+        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacy(keyword));
     }
 
     @GetMapping("/autocomplete")
