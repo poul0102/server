@@ -24,7 +24,10 @@ public record PharmacyApiItemDto(
         String xStr,
 
         @JacksonXmlProperty(localName = "YPos")
-        String yStr
+        String yStr,
+
+        @JacksonXmlProperty(localName = "sgguCdNm")
+        String location
 ) {
     public BigDecimal x() {
         try {
