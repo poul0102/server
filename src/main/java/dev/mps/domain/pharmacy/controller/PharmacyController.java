@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -29,5 +30,10 @@ public class PharmacyController {
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<PharmacyDetailResDto>> getPharmacy(@PathVariable Long id) {
         return ApiResponse.success(SuccessCode.OK, pharmacyService.getPharmacyDetail(id));
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse<PharmacyLocationResDto>> searchPharmacy(@RequestParam String keyword) {
+        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacies(keyword));
     }
 }

@@ -30,4 +30,13 @@ public class PharmacyService {
 
         return PharmacyDetailResDto.from(pharmacy);
     }
+
+    public PharmacyLocationResDto searchPharmacies(String keyword) {
+        String normalized = (keyword == null) ? "" : keyword.trim();
+
+        Pharmacy pharmacy = pharmacyRepository.findByNameIgnoreCase(normalized)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "검색 결과가 없습니다."));
+
+        return PharmacyLocationResDto.from(pharmacy);
+    }
 }
