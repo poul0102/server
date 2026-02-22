@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
 import static dev.mps.common.constant.SearchConstants.MAX_KEYWORD_LENGTH;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -28,8 +29,16 @@ public class PharmacyController {
     private final PharmacyService pharmacyService;
 
     @GetMapping("/locations")
-    public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> getPharmacyLocations() {
-        return ApiResponse.success(SuccessCode.OK, pharmacyService.getPharmacyLocations());
+    public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> getPharmacyLocations(
+            @RequestParam BigDecimal southLat,
+            @RequestParam BigDecimal northLat,
+            @RequestParam BigDecimal westLng,
+            @RequestParam BigDecimal eastLng
+    ) {
+        return ApiResponse.success(
+                SuccessCode.OK,
+                pharmacyService.getPharmacyLocations(southLat, northLat, westLng, eastLng)
+        );
     }
 
     @GetMapping("/{id}")

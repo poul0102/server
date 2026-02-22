@@ -2,7 +2,6 @@ package dev.mps.domain.pharmacy.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
-import dev.mps.domain.medicine.dto.MedicineListResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
@@ -15,7 +14,7 @@ import org.springframework.stereotype.Service;
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
 import static dev.mps.common.util.SearchUtils.escapeLike;
 
-import java.util.Collections;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -24,8 +23,14 @@ public class PharmacyService {
 
     private final PharmacyRepository pharmacyRepository;
 
-    public List<PharmacyLocationResDto> getPharmacyLocations() {
-        return pharmacyRepository.findAll()
+    public List<PharmacyLocationResDto> getPharmacyLocations(
+            BigDecimal southLat,
+            BigDecimal northLat,
+            BigDecimal westLng,
+            BigDecimal eastLng
+    ) {
+        return pharmacyRepository
+                .findByMapBounds(southLat, northLat, westLng, eastLng)
                 .stream()
                 .map(PharmacyLocationResDto::from)
                 .toList();
@@ -47,7 +52,7 @@ public class PharmacyService {
             return null;
         }
 
-        // 수정 예정 : 사용자와 가장 가까운 약국으로 교체
+        // TODO : 사용자와 가장 가까운 약국으로 교체
         Pharmacy selected = pharmacies.get(0);
 
         return PharmacyLocationResDto.from(selected);
