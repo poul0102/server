@@ -29,4 +29,6 @@ public class Pharmacy {
 
     @Column(precision = 9, scale = 7)
     private BigDecimal y;
+
+    private String location;
 }

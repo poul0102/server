@@ -26,8 +26,8 @@ public class PharmacyBatchInserter {
     public void insert(List<PharmacyApiItemDto> items) {
         String sql = """
                 INSERT IGNORE INTO pharmacy
-                (ykiho, name, address, phone_number, x, y)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (ykiho, name, address, phone_number, x, y, location)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
 
         jdbcTemplate.batchUpdate(sql, items, 500, (ps, item) -> {
@@ -37,6 +37,7 @@ public class PharmacyBatchInserter {
             ps.setString(4, item.phoneNumber());
             setBigDecimal(ps, 5, item.x());
             setBigDecimal(ps, 6, item.y());
+            ps.setString(7, item.location());
         });
     }
 
