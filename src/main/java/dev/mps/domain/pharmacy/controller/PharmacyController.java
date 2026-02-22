@@ -1,9 +1,14 @@
 package dev.mps.domain.pharmacy.controller;
 
+import dev.mps.common.response.ApiResponse;
+import dev.mps.common.response.SuccessCode;
+import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
 import dev.mps.domain.pharmacy.service.PharmacyService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,7 +22,12 @@ public class PharmacyController {
     private final PharmacyService pharmacyService;
 
     @GetMapping("/locations")
-    public List<PharmacyLocationResDto> getPharmacyLocations() {
-        return pharmacyService.getPharmacyLocations();
+    public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> getPharmacyLocations() {
+        return ApiResponse.success(SuccessCode.OK, pharmacyService.getPharmacyLocations());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<PharmacyDetailResDto>> getPharmacy(@PathVariable Long id) {
+        return ApiResponse.success(SuccessCode.OK, pharmacyService.getPharmacyDetail(id));
     }
 }
