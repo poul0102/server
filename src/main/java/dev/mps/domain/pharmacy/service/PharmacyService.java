@@ -46,16 +46,14 @@ public class PharmacyService {
     public PharmacyLocationResDto searchPharmacy(String keyword) {
         String normalized = (keyword == null) ? "" : keyword.trim();
 
-        List<Pharmacy> pharmacies = pharmacyRepository.findByNameIgnoreCase(normalized);
-
-        if (pharmacies.isEmpty()) {
+        if (normalized.isEmpty()) {
             return null;
         }
 
-        // TODO : 사용자와 가장 가까운 약국으로 교체
-        Pharmacy selected = pharmacies.get(0);
-
-        return PharmacyLocationResDto.from(selected);
+        // TODO : 사용자와 가장 가까운 약국 조회로 변경
+        return pharmacyRepository.findFirstByNameIgnoreCaseOrderByIdAsc(normalized)
+                .map(PharmacyLocationResDto::from)
+                .orElse(null);
     }
 
     public List<PharmacyAutoCompleteResDto> autoComplete(String keyword) {
