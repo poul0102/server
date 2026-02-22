@@ -2,6 +2,7 @@ package dev.mps.domain.pharmacy.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
+import dev.mps.domain.medicine.dto.MedicineListResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
 import static dev.mps.common.util.SearchUtils.escapeLike;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -39,10 +41,16 @@ public class PharmacyService {
     public PharmacyLocationResDto searchPharmacies(String keyword) {
         String normalized = (keyword == null) ? "" : keyword.trim();
 
-        Pharmacy pharmacy = pharmacyRepository.findByNameIgnoreCase(normalized)
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "검색 결과가 없습니다."));
+        List<Pharmacy> pharmacies = pharmacyRepository.findByNameIgnoreCase(normalized);
 
-        return PharmacyLocationResDto.from(pharmacy);
+        if (pharmacies.isEmpty()) {
+            return null;
+        }
+
+        // 수정 예정 : 사용자와 가장 가까운 약국으로 교체
+        Pharmacy selected = pharmacies.get(0);
+
+        return PharmacyLocationResDto.from(selected);
     }
 
     public List<PharmacyAutoCompleteResDto> autoComplete(String keyword) {
