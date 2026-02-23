@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
 import static dev.mps.common.util.SearchUtils.escapeLike;
+import static dev.mps.common.util.DistanceUtils.calculateDistanceKm;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -43,17 +44,44 @@ public class PharmacyService {
         return PharmacyDetailResDto.from(pharmacy);
     }
 
-    public PharmacyLocationResDto searchPharmacy(String keyword) {
+    public List<PharmacyLocationResDto> searchPharmacy(
+            String keyword,
+            BigDecimal userLat,
+            BigDecimal userLng
+    ) {
         String normalized = (keyword == null) ? "" : keyword.trim();
 
         if (normalized.isEmpty()) {
-            return null;
+            return List.of();
         }
 
-        // TODO : 사용자와 가장 가까운 약국 조회로 변경
-        return pharmacyRepository.findFirstByNameIgnoreCaseOrderByIdAsc(normalized)
-                .map(PharmacyLocationResDto::from)
-                .orElse(null);
+        String escaped = escapeLike(normalized);
+
+        List<Pharmacy> pharmacies = pharmacyRepository.searchPharmacy(escaped);
+
+        if (userLat == null || userLng == null) {
+            return pharmacies
+                    .stream()
+                    .map(PharmacyLocationResDto::from)
+                    .toList();
+        }
+
+        double userLatD = userLat.doubleValue();
+        double userLngD = userLng.doubleValue();
+
+        return pharmacies
+                .stream()
+                .map(pharmacy -> {
+                    double lat = pharmacy.getY().doubleValue();
+                    double lng = pharmacy.getX().doubleValue();
+
+                    double distanceKm = calculateDistanceKm(userLatD, userLngD, lat, lng);
+                    double rounded = Math.round(distanceKm * 100) / 100.0;
+
+                    return PharmacyLocationResDto.from(pharmacy, rounded);
+                })
+                .sorted((a, b) -> Double.compare(a.distanceKm(), b.distanceKm()))
+                .toList();
     }
 
     public List<PharmacyAutoCompleteResDto> autoComplete(String keyword) {
