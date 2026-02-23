@@ -1,6 +1,7 @@
 package dev.mps.common.exception;
 
 import dev.mps.common.response.ApiResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @RestControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
@@ -18,6 +20,7 @@ public class GlobalExceptionHandler {
 
         String message = e.getMessage() != null ? e.getMessage() : errorCode.getMessage();
 
+        log.warn("Custom Exception: code={}, message={}", errorCode, message, e);
         return ApiResponse.error(errorCode, message);
     }
 
@@ -33,11 +36,13 @@ public class GlobalExceptionHandler {
                         )
                 );
 
+        log.warn("Validation Exception: {}", fieldErrors, e);
         return ApiResponse.validationError(ErrorCode.INVALID_REQUEST, fieldErrors);
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleAllExceptions(Exception ex) {
+        log.error("Unhandled Exception: ", ex);
         return ApiResponse.error(ErrorCode.INTERNAL_SERVER_ERROR);
     }
 }
