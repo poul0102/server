@@ -12,14 +12,14 @@ public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
     @Query("""
             select p
             from Pharmacy p
-            where lower(p.name) like lower(concat(:keyword, '%')) escape '\\'
+            where p.name like concat(:keyword, '%') escape '\\'
             """)
     List<Pharmacy> searchPharmacy(String keyword);
 
     @Query("""
             select p
             from Pharmacy p
-            where lower(p.name) like lower(concat(:keyword, '%')) escape '\\'
+            where p.name like concat(:keyword, '%') escape '\\'
             order by p.name asc
             """)
     List<Pharmacy> findPharmaciesForAutoComplete(String keyword, Pageable pageable);
@@ -41,7 +41,7 @@ public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
     @Query("""
             select p
             from Pharmacy p
-            where lower(p.name) like lower(concat(:keyword, '%')) escape '\\'
+            where p.name like concat(:keyword, '%') escape '\\'
                 and p.y between :southLat and :northLat
                 and p.x between :westLng and :eastLng
             """)
