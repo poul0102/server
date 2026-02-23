@@ -20,6 +20,7 @@ import static dev.mps.common.util.SearchUtils.escapeLike;
 import static dev.mps.common.util.DistanceUtils.calculateDistanceKm;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -95,7 +96,7 @@ public class PharmacyService {
 
                     return PharmacyLocationResDto.from(pharmacy, rounded);
                 })
-                .sorted((a, b) -> Double.compare(a.distanceKm(), b.distanceKm()))
+                .sorted(Comparator.comparing(PharmacyLocationResDto::distanceKm, Comparator.nullsLast(Double::compareTo)))
                 .limit(SEARCH_RESULT_LIMIT)
                 .toList();
     }
