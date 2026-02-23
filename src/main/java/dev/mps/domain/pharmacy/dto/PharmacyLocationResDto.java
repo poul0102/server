@@ -8,14 +8,20 @@ public record PharmacyLocationResDto(
         Long id,
         String name,
         BigDecimal x,
-        BigDecimal y
+        BigDecimal y,
+        Double distanceKm
 ) {
-    public static PharmacyLocationResDto from(Pharmacy pharmacy) {
+    public static PharmacyLocationResDto from(Pharmacy pharmacy, Double distanceKm) {
         return new PharmacyLocationResDto(
                 pharmacy.getId(),
                 pharmacy.getName(),
                 pharmacy.getX(),
-                pharmacy.getY()
+                pharmacy.getY(),
+                distanceKm
         );
+    }
+
+    public static PharmacyLocationResDto from(Pharmacy pharmacy) {
+        return from(pharmacy, null);
     }
 }

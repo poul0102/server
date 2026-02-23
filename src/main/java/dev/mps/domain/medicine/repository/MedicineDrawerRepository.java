@@ -26,7 +26,7 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
             select md
             from MedicineDrawer md
             where md.drawer = :drawer
-                and lower(md.medicine.itemName) like lower(concat('%', :keyword, '%')) escape '\\'
+                and md.medicine.itemName like concat('%', :keyword, '%') escape '\\'
             order by md.expirationDate asc
             """)
     Page<MedicineDrawer> searchByDrawerAndItemName(Drawer drawer, String keyword, Pageable pageable);
@@ -35,7 +35,7 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
             select distinct md.medicine.itemName
             from MedicineDrawer md
             where md.drawer = :drawer
-                and lower(md.medicine.itemName) like lower(concat(:keyword, '%')) escape '\\'
+                and md.medicine.itemName like concat(:keyword, '%') escape '\\'
             order by md.medicine.itemName asc
             """)
     Slice<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);

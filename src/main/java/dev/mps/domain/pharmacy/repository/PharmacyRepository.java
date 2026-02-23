@@ -7,16 +7,19 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
-    // TODO : 사용자와 가장 가까운 약국 조회로 변경
-    Optional<Pharmacy> findFirstByNameIgnoreCaseOrderByIdAsc(String keyword);
+    @Query("""
+            select p
+            from Pharmacy p
+            where p.name like concat(:keyword, '%') escape '\\'
+            """)
+    List<Pharmacy> searchPharmacy(String keyword, Pageable pageable);
 
     @Query("""
             select p
             from Pharmacy p
-            where lower(p.name) like lower(concat(:keyword, '%')) escape '\\'
+            where p.name like concat(:keyword, '%') escape '\\'
             order by p.name asc
             """)
     List<Pharmacy> findPharmaciesForAutoComplete(String keyword, Pageable pageable);
@@ -33,5 +36,21 @@ public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
             BigDecimal northLat,
             BigDecimal westLng,
             BigDecimal eastLng
+    );
+
+    @Query("""
+            select p
+            from Pharmacy p
+            where p.name like concat(:keyword, '%') escape '\\'
+                and p.y between :southLat and :northLat
+                and p.x between :westLng and :eastLng
+            """)
+    List<Pharmacy> searchPharmacyInBox(
+            String keyword,
+            BigDecimal southLat,
+            BigDecimal northLat,
+            BigDecimal westLng,
+            BigDecimal eastLng,
+            Pageable pageable
     );
 }

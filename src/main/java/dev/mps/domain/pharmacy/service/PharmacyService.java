@@ -2,6 +2,8 @@ package dev.mps.domain.pharmacy.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
+import dev.mps.common.util.BoundingBox;
+import dev.mps.common.util.DistanceUtils;
 import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
@@ -12,9 +14,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
+import static dev.mps.common.constant.SearchConstants.SEARCH_RESULT_LIMIT;
+import static dev.mps.common.constant.SearchConstants.SEARCH_RADIUS_KM;
 import static dev.mps.common.util.SearchUtils.escapeLike;
+import static dev.mps.common.util.DistanceUtils.calculateDistanceKm;
 
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -43,17 +49,57 @@ public class PharmacyService {
         return PharmacyDetailResDto.from(pharmacy);
     }
 
-    public PharmacyLocationResDto searchPharmacy(String keyword) {
+    public List<PharmacyLocationResDto> searchPharmacy(
+            String keyword,
+            BigDecimal userLat,
+            BigDecimal userLng
+    ) {
         String normalized = (keyword == null) ? "" : keyword.trim();
 
         if (normalized.isEmpty()) {
-            return null;
+            return List.of();
         }
 
-        // TODO : 사용자와 가장 가까운 약국 조회로 변경
-        return pharmacyRepository.findFirstByNameIgnoreCaseOrderByIdAsc(normalized)
-                .map(PharmacyLocationResDto::from)
-                .orElse(null);
+        String escaped = escapeLike(normalized);
+
+        if (userLat == null || userLng == null) {
+            return pharmacyRepository
+                    .searchPharmacy(escaped, Pageable.ofSize(SEARCH_RESULT_LIMIT))
+                    .stream()
+                    .map(PharmacyLocationResDto::from)
+                    .toList();
+        }
+
+        double lat = userLat.doubleValue();
+        double lng = userLng.doubleValue();
+
+        BoundingBox box = DistanceUtils.createBoundingBox(lat, lng, SEARCH_RADIUS_KM);
+
+        List<Pharmacy> pharmacies =
+                pharmacyRepository.searchPharmacyInBox(
+                        escaped,
+                        BigDecimal.valueOf(box.southLat()),
+                        BigDecimal.valueOf(box.northLat()),
+                        BigDecimal.valueOf(box.westLng()),
+                        BigDecimal.valueOf(box.eastLng()),
+                        Pageable.ofSize(SEARCH_RESULT_LIMIT * 5)
+                );
+
+        return pharmacies
+                .stream()
+                .map(pharmacy -> {
+                    if (pharmacy.getX() == null || pharmacy.getY() == null) {
+                        return PharmacyLocationResDto.from(pharmacy);
+                    }
+
+                    double distanceKm = calculateDistanceKm(lat, lng, pharmacy.getY().doubleValue(), pharmacy.getX().doubleValue());
+                    double rounded = Math.round(distanceKm * 100) / 100.0;
+
+                    return PharmacyLocationResDto.from(pharmacy, rounded);
+                })
+                .sorted(Comparator.comparing(PharmacyLocationResDto::distanceKm, Comparator.nullsLast(Double::compareTo)))
+                .limit(SEARCH_RESULT_LIMIT)
+                .toList();
     }
 
     public List<PharmacyAutoCompleteResDto> autoComplete(String keyword) {

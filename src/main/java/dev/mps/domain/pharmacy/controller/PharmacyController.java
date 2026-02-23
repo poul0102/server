@@ -1,5 +1,7 @@
 package dev.mps.domain.pharmacy.controller;
 
+import dev.mps.common.exception.CustomException;
+import dev.mps.common.exception.ErrorCode;
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
 import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
@@ -53,10 +55,16 @@ public class PharmacyController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<ApiResponse<PharmacyLocationResDto>> searchPharmacy(
-            @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
+    public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> searchPharmacy(
+            @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword,
+            @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") BigDecimal userLat,
+            @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") BigDecimal userLng
     ) {
-        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacy(keyword));
+        if ((userLat == null) != (userLng == null)) {
+            throw new CustomException(ErrorCode.INVALID_REQUEST);
+        }
+
+        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacy(keyword, userLat, userLng));
     }
 
     @GetMapping("/autocomplete")

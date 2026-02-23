@@ -15,14 +15,14 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
     @Query("""
             select m
             from Medicine m
-            where lower(m.itemName) like lower(concat('%', :keyword, '%')) escape '\\'
+            where m.itemName like concat('%', :keyword, '%') escape '\\'
             """)
     Page<Medicine> searchByItemName(String keyword, Pageable pageable);
 
     @Query("""
             select distinct m.itemName
             from Medicine m
-            where lower(m.itemName) like lower(concat(:keyword, '%')) escape '\\'
+            where m.itemName like concat(:keyword, '%') escape '\\'
             order by m.itemName asc
             """)
     Slice<String> findMedicineNamesForAutoComplete(String keyword, Pageable pageable);
