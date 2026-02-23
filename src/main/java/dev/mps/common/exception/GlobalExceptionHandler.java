@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
                         )
                 );
 
-        log.warn("Validation Exception: {}", fieldErrors, e);
+        log.warn("Validation Exception: {}", fieldErrors);
         return ApiResponse.validationError(ErrorCode.INVALID_REQUEST, fieldErrors);
     }
 
