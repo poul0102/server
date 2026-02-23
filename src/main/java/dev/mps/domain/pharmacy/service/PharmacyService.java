@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
+import static dev.mps.common.constant.SearchConstants.SEARCH_RESULT_LIMIT;
 import static dev.mps.common.util.SearchUtils.escapeLike;
 import static dev.mps.common.util.DistanceUtils.calculateDistanceKm;
 
@@ -81,6 +82,7 @@ public class PharmacyService {
                     return PharmacyLocationResDto.from(pharmacy, rounded);
                 })
                 .sorted((a, b) -> Double.compare(a.distanceKm(), b.distanceKm()))
+                .limit(SEARCH_RESULT_LIMIT)
                 .toList();
     }
 
