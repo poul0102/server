@@ -50,6 +50,7 @@ public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
             BigDecimal southLat,
             BigDecimal northLat,
             BigDecimal westLng,
-            BigDecimal eastLng
+            BigDecimal eastLng,
+            Pageable pageable
     );
 }

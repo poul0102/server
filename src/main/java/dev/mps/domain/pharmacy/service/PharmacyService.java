@@ -81,7 +81,8 @@ public class PharmacyService {
                         BigDecimal.valueOf(box.southLat()),
                         BigDecimal.valueOf(box.northLat()),
                         BigDecimal.valueOf(box.westLng()),
-                        BigDecimal.valueOf(box.eastLng())
+                        BigDecimal.valueOf(box.eastLng()),
+                        Pageable.ofSize(SEARCH_RESULT_LIMIT * 5)
                 );
 
         return pharmacies
