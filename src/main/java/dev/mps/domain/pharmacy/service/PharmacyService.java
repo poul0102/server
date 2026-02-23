@@ -2,6 +2,8 @@ package dev.mps.domain.pharmacy.service;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
+import dev.mps.common.util.BoundingBox;
+import dev.mps.common.util.DistanceUtils;
 import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
 import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import static dev.mps.common.constant.SearchConstants.AUTOCOMPLETE_LIMIT;
 import static dev.mps.common.constant.SearchConstants.SEARCH_RESULT_LIMIT;
+import static dev.mps.common.constant.SearchConstants.SEARCH_RADIUS_KM;
 import static dev.mps.common.util.SearchUtils.escapeLike;
 import static dev.mps.common.util.DistanceUtils.calculateDistanceKm;
 
@@ -58,25 +61,37 @@ public class PharmacyService {
 
         String escaped = escapeLike(normalized);
 
-        List<Pharmacy> pharmacies = pharmacyRepository.searchPharmacy(escaped);
-
         if (userLat == null || userLng == null) {
-            return pharmacies
+            return pharmacyRepository
+                    .searchPharmacy(escaped)
                     .stream()
+                    .limit(SEARCH_RESULT_LIMIT)
                     .map(PharmacyLocationResDto::from)
                     .toList();
         }
 
-        double userLatD = userLat.doubleValue();
-        double userLngD = userLng.doubleValue();
+        double lat = userLat.doubleValue();
+        double lng = userLng.doubleValue();
+
+        BoundingBox box = DistanceUtils.createBoundingBox(lat, lng, SEARCH_RADIUS_KM);
+
+        List<Pharmacy> pharmacies =
+                pharmacyRepository.searchPharmacyInBox(
+                        escaped,
+                        BigDecimal.valueOf(box.southLat()),
+                        BigDecimal.valueOf(box.northLat()),
+                        BigDecimal.valueOf(box.westLng()),
+                        BigDecimal.valueOf(box.eastLng())
+                );
 
         return pharmacies
                 .stream()
                 .map(pharmacy -> {
-                    double lat = pharmacy.getY().doubleValue();
-                    double lng = pharmacy.getX().doubleValue();
+                    if (pharmacy.getX() == null || pharmacy.getY() == null) {
+                        return PharmacyLocationResDto.from(pharmacy);
+                    }
 
-                    double distanceKm = calculateDistanceKm(userLatD, userLngD, lat, lng);
+                    double distanceKm = calculateDistanceKm(lat, lng, pharmacy.getY().doubleValue(), pharmacy.getX().doubleValue());
                     double rounded = Math.round(distanceKm * 100) / 100.0;
 
                     return PharmacyLocationResDto.from(pharmacy, rounded);

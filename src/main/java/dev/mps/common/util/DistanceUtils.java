@@ -24,4 +24,22 @@ public final class DistanceUtils {
 
         return EARTH_RADIUS_KM * c;
     }
+
+    public static BoundingBox createBoundingBox(
+            double lat,
+            double lng,
+            double radiusKm
+    ) {
+        final double earthRadius = EARTH_RADIUS_KM;
+
+        double latDelta = Math.toDegrees(radiusKm / earthRadius);
+        double lngDelta = Math.toDegrees(radiusKm / (earthRadius * Math.cos(Math.toRadians(lat))));
+
+        return new BoundingBox(
+                lat - latDelta,
+                lat + latDelta,
+                lng - lngDelta,
+                lng + lngDelta
+        );
+    }
 }

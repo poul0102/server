@@ -37,4 +37,19 @@ public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
             BigDecimal westLng,
             BigDecimal eastLng
     );
+
+    @Query("""
+            select p
+            from Pharmacy p
+            where lower(p.name) like lower(concat(:keyword, '%')) escape '\\'
+                and p.y between :southLat and :northLat
+                and p.x between :westLng and :eastLng
+            """)
+    List<Pharmacy> searchPharmacyInBox(
+            String keyword,
+            BigDecimal southLat,
+            BigDecimal northLat,
+            BigDecimal westLng,
+            BigDecimal eastLng
+    );
 }
