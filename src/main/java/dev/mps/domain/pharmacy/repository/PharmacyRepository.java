@@ -14,7 +14,7 @@ public interface PharmacyRepository extends JpaRepository<Pharmacy, Long> {
             from Pharmacy p
             where p.name like concat(:keyword, '%') escape '\\'
             """)
-    List<Pharmacy> searchPharmacy(String keyword);
+    List<Pharmacy> searchPharmacy(String keyword, Pageable pageable);
 
     @Query("""
             select p

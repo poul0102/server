@@ -63,9 +63,8 @@ public class PharmacyService {
 
         if (userLat == null || userLng == null) {
             return pharmacyRepository
-                    .searchPharmacy(escaped)
+                    .searchPharmacy(escaped, Pageable.ofSize(SEARCH_RESULT_LIMIT))
                     .stream()
-                    .limit(SEARCH_RESULT_LIMIT)
                     .map(PharmacyLocationResDto::from)
                     .toList();
         }
