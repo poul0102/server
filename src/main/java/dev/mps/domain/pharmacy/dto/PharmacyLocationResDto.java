@@ -11,16 +11,6 @@ public record PharmacyLocationResDto(
         BigDecimal y,
         Double distanceKm
 ) {
-    public static PharmacyLocationResDto from(Pharmacy pharmacy) {
-        return new PharmacyLocationResDto(
-                pharmacy.getId(),
-                pharmacy.getName(),
-                pharmacy.getX(),
-                pharmacy.getY(),
-                null
-        );
-    }
-
     public static PharmacyLocationResDto from(Pharmacy pharmacy, Double distanceKm) {
         return new PharmacyLocationResDto(
                 pharmacy.getId(),
@@ -29,5 +19,9 @@ public record PharmacyLocationResDto(
                 pharmacy.getY(),
                 distanceKm
         );
+    }
+
+    public static PharmacyLocationResDto from(Pharmacy pharmacy) {
+        return from(pharmacy, null);
     }
 }
