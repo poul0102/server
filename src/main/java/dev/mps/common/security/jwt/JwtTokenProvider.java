@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.security.Key;
 import java.time.Instant;
@@ -78,7 +79,7 @@ public class JwtTokenProvider {
         String username = claims.getSubject();
         String role = claims.get("role", String.class);
 
-        if (id == null || username == null || role == null) {
+        if (id == null || !StringUtils.hasText(username) || StringUtils.hasText(role)) {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
 
