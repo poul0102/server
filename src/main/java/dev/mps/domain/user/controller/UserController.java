@@ -35,9 +35,7 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserInfoResDto>> getMyInfo(
             @AuthenticationPrincipal String username
     ) {
-        UserInfoResDto userInfoResDto = userService.getMyInfo(username);
-
-        return ApiResponse.success(SuccessCode.OK, userInfoResDto);
+        return ApiResponse.success(SuccessCode.OK, userService.getMyInfo(username));
     }
 
     @PatchMapping("/me/password")

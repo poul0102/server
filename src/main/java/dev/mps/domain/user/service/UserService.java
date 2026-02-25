@@ -35,16 +35,12 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserInfoResDto getMyInfo(String username) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자에 대한 정보가 없습니다."));
-
-        return UserInfoResDto.from(user);
+        return UserInfoResDto.from(getUserByUsername(username));
     }
 
     @Transactional
     public void changePassword(String username, PasswordChangeReqDto passwordChangeReqDto) {
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자에 대한 정보가 없습니다."));
+        User user = getUserByUsername(username);
 
         if (!passwordEncoder.matches(passwordChangeReqDto.currentPassword(), user.getPassword())) {
             throw new CustomException(ErrorCode.INVALID_REQUEST, "비밀번호가 틀렸습니다.");
@@ -59,5 +55,10 @@ public class UserService {
         }
 
         user.changePassword(passwordEncoder.encode(passwordChangeReqDto.newPassword()));
+    }
+
+    private User getUserByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자에 대한 정보가 없습니다."));
     }
 }
