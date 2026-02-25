@@ -31,7 +31,7 @@ public class User extends BaseEntity {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true, optional = false)
     private Drawer drawer;
 
-    public void updatePassword(String password) {
+    public void changePassword(String password) {
         this.password = password;
     }
 

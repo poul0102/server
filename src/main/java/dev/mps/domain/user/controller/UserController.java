@@ -2,11 +2,16 @@ package dev.mps.domain.user.controller;
 
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
+import dev.mps.domain.user.dto.PasswordChangeReqDto;
 import dev.mps.domain.user.dto.SignupReqDto;
+import dev.mps.domain.user.dto.UserInfoResDto;
 import dev.mps.domain.user.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,5 +29,21 @@ public class UserController {
         userService.signup(signupReqDto);
 
         return ApiResponse.success(SuccessCode.CREATED, null);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserInfoResDto>> getMyInfo(
+            @AuthenticationPrincipal String username
+    ) {
+        return ApiResponse.success(SuccessCode.OK, userService.getMyInfo(username));
+    }
+
+    @PatchMapping("/me/password")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @AuthenticationPrincipal String username,
+            @Valid @RequestBody PasswordChangeReqDto passwordChangeReqDto
+    ) {
+        userService.changePassword(username, passwordChangeReqDto);
+        return ApiResponse.success(SuccessCode.OK, null);
     }
 }
