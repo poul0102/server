@@ -46,10 +46,6 @@ public class UserService {
             throw new CustomException(ErrorCode.INVALID_REQUEST, "비밀번호가 틀렸습니다.");
         }
 
-        if (!passwordChangeReqDto.newPassword().equals(passwordChangeReqDto.confirmPassword())) {
-            throw new CustomException(ErrorCode.INVALID_REQUEST, "새 비밀번호와 일치하지 않습니다.");
-        }
-
         if (passwordEncoder.matches(passwordChangeReqDto.newPassword(), user.getPassword())) {
             throw new CustomException(ErrorCode.INVALID_REQUEST, "이전 비밀번호와 새 비밀번호가 동일합니다.");
         }
