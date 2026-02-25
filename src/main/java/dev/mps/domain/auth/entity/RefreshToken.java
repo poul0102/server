@@ -16,7 +16,7 @@ public class RefreshToken {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private Long userId;
 
     @Column(nullable = false, unique = true, length = 500)
@@ -29,13 +29,5 @@ public class RefreshToken {
         this.userId = userId;
         this.token = token;
         this.expiredAt = expiredAt;
-    }
-
-    public void updateToken(String token) {
-        this.token = token;
-    }
-
-    public boolean isExpired() {
-        return expiredAt.isBefore(Instant.now());
     }
 }
