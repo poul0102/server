@@ -78,6 +78,10 @@ public class JwtTokenProvider {
         String username = claims.getSubject();
         String role = claims.get("role", String.class);
 
+        if (id == null || username == null || role == null) {
+            throw new CustomException(ErrorCode.INVALID_TOKEN);
+        }
+
         CustomUserDetails userDetails = CustomUserDetails.of(id, username, "", role);
 
         return new UsernamePasswordAuthenticationToken(
