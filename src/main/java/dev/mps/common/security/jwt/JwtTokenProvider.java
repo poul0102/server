@@ -2,6 +2,7 @@ package dev.mps.common.security.jwt;
 
 import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
+import dev.mps.common.security.CustomUserDetails;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
@@ -9,12 +10,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.Date;
 
 @Component
@@ -40,9 +39,10 @@ public class JwtTokenProvider {
         this.jwtParser = Jwts.parserBuilder().setSigningKey(key).build();
     }
 
-    public String createAccessToken(String username, String role) {
+    public String createAccessToken(Long id, String username, String role) {
         Claims claims = Jwts.claims();
         claims.put("role", role);
+        claims.put("userId", id);
         claims.put("type", "ACCESS");
 
         return createToken(username, accessTokenExpiration, claims);
@@ -74,13 +74,16 @@ public class JwtTokenProvider {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
 
+        Long id = claims.get("userId", Long.class);
         String username = claims.getSubject();
         String role = claims.get("role", String.class);
 
+        CustomUserDetails userDetails = CustomUserDetails.of(id, username, "", role);
+
         return new UsernamePasswordAuthenticationToken(
-                username,
+                userDetails,
                 null,
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role))
+                userDetails.getAuthorities()
         );
     }
 
