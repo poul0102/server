@@ -15,11 +15,11 @@ public class PasswordMatchesValidator implements ConstraintValidator<PasswordMat
 
         if (newPassword == null || confirmPassword == null) return true;
 
-        boolean matches =  dto.newPassword().equals(dto.confirmPassword());
+        boolean matches =  newPassword.equals(confirmPassword);
 
         if (!matches) {
             context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("새 비밀번호와 비밀번호 확인이 일치하지 않습니다.")
+            context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate())
                     .addPropertyNode("confirmPassword")
                     .addConstraintViolation();
         }
