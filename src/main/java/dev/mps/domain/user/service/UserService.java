@@ -34,16 +34,16 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserInfoResDto getMyInfo(String username) {
-        return UserInfoResDto.from(getUserByUsername(username));
+    public UserInfoResDto getMyInfo(Long userId) {
+        return UserInfoResDto.from(getUserById(userId));
     }
 
     @Transactional
-    public void changePassword(String username, PasswordChangeReqDto passwordChangeReqDto) {
-        User user = getUserByUsername(username);
+    public void changePassword(Long userId, PasswordChangeReqDto passwordChangeReqDto) {
+        User user = getUserById(userId);
 
         if (!passwordEncoder.matches(passwordChangeReqDto.currentPassword(), user.getPassword())) {
-            throw new CustomException(ErrorCode.INVALID_REQUEST, "비밀번호가 틀렸습니다.");
+            throw new CustomException(ErrorCode.INVALID_REQUEST, "현재 비밀번호가 일치하지 않습니다.");
         }
 
         if (passwordEncoder.matches(passwordChangeReqDto.newPassword(), user.getPassword())) {
@@ -53,8 +53,8 @@ public class UserService {
         user.changePassword(passwordEncoder.encode(passwordChangeReqDto.newPassword()));
     }
 
-    private User getUserByUsername(String username) {
-        return userRepository.findByUsername(username)
+    private User getUserById(Long userId) {
+        return userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자에 대한 정보가 없습니다."));
     }
 }

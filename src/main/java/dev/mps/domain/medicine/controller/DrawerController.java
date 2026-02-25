@@ -2,6 +2,7 @@ package dev.mps.domain.medicine.controller;
 
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
+import dev.mps.common.security.CustomUserDetails;
 import dev.mps.domain.medicine.dto.AddMedicineReqDto;
 import dev.mps.domain.medicine.dto.AutoCompleteDto;
 import dev.mps.domain.medicine.dto.MedicineDrawerResDto;
@@ -42,16 +43,16 @@ public class DrawerController {
 
     @PostMapping("/medicines")
     public ResponseEntity<ApiResponse<Void>> addMedicine(
-            @AuthenticationPrincipal String username,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody @Valid AddMedicineReqDto addMedicineReqDto
     ) {
-        drawerService.addMedicine(username, addMedicineReqDto);
+        drawerService.addMedicine(userDetails.getId(), addMedicineReqDto);
         return ApiResponse.success(SuccessCode.CREATED, null);
     }
 
     @GetMapping("/medicines")
     public ResponseEntity<ApiResponse<Page<MedicineDrawerResDto>>> getMyMedicines(
-            @AuthenticationPrincipal String username,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) @Size(max = MAX_KEYWORD_LENGTH) String keyword,
             @PageableDefault(
                     size = 20,
@@ -60,35 +61,35 @@ public class DrawerController {
             ) Pageable pageable
     ) {
         Page<MedicineDrawerResDto> result =
-                drawerService.getMedicines(username, keyword, pageable);
+                drawerService.getMedicines(userDetails.getId(), keyword, pageable);
 
         return ApiResponse.success(SuccessCode.OK, result);
     }
 
     @DeleteMapping("/medicines/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<Void>> deleteMedicine(
-            @AuthenticationPrincipal String username,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long medicineDrawerId
     ) {
-        drawerService.deleteMedicine(username, medicineDrawerId);
+        drawerService.deleteMedicine(userDetails.getId(), medicineDrawerId);
         return ApiResponse.success(SuccessCode.DELETED, null);
     }
 
     @PutMapping("/medicines/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<MedicineDrawerResDto>> updateMedicine(
-            @AuthenticationPrincipal String username,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long medicineDrawerId,
             @RequestBody @Valid UpdateMedicineReqDto updateMedicineReqDto
     ) {
-        MedicineDrawerResDto updated = drawerService.updateMedicine(username, medicineDrawerId, updateMedicineReqDto);
+        MedicineDrawerResDto updated = drawerService.updateMedicine(userDetails.getId(), medicineDrawerId, updateMedicineReqDto);
         return ApiResponse.success(SuccessCode.UPDATED, updated);
     }
 
     @GetMapping("/medicines/autocomplete")
     public ResponseEntity<ApiResponse<List<AutoCompleteDto>>> autoComplete(
-            @AuthenticationPrincipal String username,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
     ) {
-        return ApiResponse.success(SuccessCode.OK, drawerService.autoComplete(username, keyword));
+        return ApiResponse.success(SuccessCode.OK, drawerService.autoComplete(userDetails.getId(), keyword));
     }
 }

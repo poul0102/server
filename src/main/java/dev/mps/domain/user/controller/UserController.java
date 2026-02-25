@@ -2,6 +2,7 @@ package dev.mps.domain.user.controller;
 
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
+import dev.mps.common.security.CustomUserDetails;
 import dev.mps.domain.user.dto.PasswordChangeReqDto;
 import dev.mps.domain.user.dto.SignupReqDto;
 import dev.mps.domain.user.dto.UserInfoResDto;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -33,17 +34,17 @@ public class UserController {
 
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<UserInfoResDto>> getMyInfo(
-            @AuthenticationPrincipal String username
+            @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
-        return ApiResponse.success(SuccessCode.OK, userService.getMyInfo(username));
+        return ApiResponse.success(SuccessCode.OK, userService.getMyInfo(userDetails.getId()));
     }
 
     @PatchMapping("/me/password")
     public ResponseEntity<ApiResponse<Void>> changePassword(
-            @AuthenticationPrincipal String username,
+            @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody PasswordChangeReqDto passwordChangeReqDto
     ) {
-        userService.changePassword(username, passwordChangeReqDto);
+        userService.changePassword(userDetails.getId(), passwordChangeReqDto);
         return ApiResponse.success(SuccessCode.OK, null);
     }
 }

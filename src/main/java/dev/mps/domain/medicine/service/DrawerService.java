@@ -35,8 +35,8 @@ public class DrawerService {
     private final MedicineRepository medicineRepository;
     private final MedicineDrawerRepository medicineDrawerRepository;
 
-    public void addMedicine(String username, AddMedicineReqDto addMedicineReqDto) {
-        Drawer drawer = getDrawerByUsername(username);
+    public void addMedicine(Long userId, AddMedicineReqDto addMedicineReqDto) {
+        Drawer drawer = getDrawerByUserId(userId);
 
         Medicine medicine = medicineRepository.findByItemSeq(addMedicineReqDto.itemSeq())
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 약품을 찾을 수 없습니다."));
@@ -58,8 +58,8 @@ public class DrawerService {
     }
 
     @Transactional(readOnly = true)
-    public Page<MedicineDrawerResDto> getMedicines(String username, String keyword, Pageable pageable) {
-        Drawer drawer = getDrawerByUsername(username);
+    public Page<MedicineDrawerResDto> getMedicines(Long userId, String keyword, Pageable pageable) {
+        Drawer drawer = getDrawerByUserId(userId);
 
         String normalized = (keyword == null) ? "" : keyword.trim();
 
@@ -78,16 +78,16 @@ public class DrawerService {
     }
 
     @Transactional
-    public void deleteMedicine(String username, Long medicineDrawerId) {
-        Drawer drawer = getDrawerByUsername(username);
+    public void deleteMedicine(Long userId, Long medicineDrawerId) {
+        Drawer drawer = getDrawerByUserId(userId);
         MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
 
         drawer.removeMedicine(medicineDrawer);
     }
 
     @Transactional
-    public MedicineDrawerResDto updateMedicine(String username, Long medicineDrawerId, UpdateMedicineReqDto updateMedicineReqDto) {
-        Drawer drawer = getDrawerByUsername(username);
+    public MedicineDrawerResDto updateMedicine(Long userId, Long medicineDrawerId, UpdateMedicineReqDto updateMedicineReqDto) {
+        Drawer drawer = getDrawerByUserId(userId);
         MedicineDrawer medicineDrawer = getValidatedMedicineDrawer(drawer, medicineDrawerId);
 
         medicineDrawer.update(
@@ -99,8 +99,8 @@ public class DrawerService {
     }
 
     @Transactional(readOnly = true)
-    public List<AutoCompleteDto> autoComplete(String username, String keyword) {
-        Drawer drawer = getDrawerByUsername(username);
+    public List<AutoCompleteDto> autoComplete(Long userId, String keyword) {
+        Drawer drawer = getDrawerByUserId(userId);
 
         String normalized = (keyword == null) ? "" : keyword.trim();
         String escaped = escapeLike(normalized);
@@ -113,8 +113,8 @@ public class DrawerService {
                 .toList();
     }
 
-    private Drawer getDrawerByUsername(String username) {
-        User user = userRepository.findByUsername(username)
+    private Drawer getDrawerByUserId(Long userId) {
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND, "해당 사용자를 찾을 수 없습니다."));
 
         Drawer drawer = user.getDrawer();

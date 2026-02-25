@@ -71,6 +71,7 @@ public class AuthService {
 
     private TokenPair issueTokens(User user) {
         String accessToken = jwtTokenProvider.createAccessToken(
+                user.getId(),
                 user.getUsername(),
                 user.getRole().name()
         );
