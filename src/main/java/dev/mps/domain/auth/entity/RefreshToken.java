@@ -30,12 +30,4 @@ public class RefreshToken {
         this.token = token;
         this.expiredAt = expiredAt;
     }
-
-    public void updateToken(String token) {
-        this.token = token;
-    }
-
-    public boolean isExpired() {
-        return expiredAt.isBefore(Instant.now());
-    }
 }
