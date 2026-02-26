@@ -9,8 +9,6 @@ import dev.mps.domain.pharmacy.service.PharmacyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
@@ -25,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
 import static dev.mps.common.constant.SearchConstants.MAX_KEYWORD_LENGTH;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Tag(name = "Pharmacy", description = "약국 지도 관련 API")
