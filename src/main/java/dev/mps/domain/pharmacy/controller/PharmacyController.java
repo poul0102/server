@@ -4,14 +4,14 @@ import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
-import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
-import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
-import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
+import dev.mps.domain.pharmacy.dto.*;
 import dev.mps.domain.pharmacy.service.PharmacyService;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,9 +23,9 @@ import org.springframework.web.bind.annotation.RestController;
 import static dev.mps.common.constant.SearchConstants.MIN_KEYWORD_LENGTH;
 import static dev.mps.common.constant.SearchConstants.MAX_KEYWORD_LENGTH;
 
-import java.math.BigDecimal;
 import java.util.List;
 
+@Tag(name = "Pharmacy", description = "약국 지도 관련 API")
 @RestController
 @Validated
 @RequestMapping("/api/pharmacies")
@@ -34,41 +34,78 @@ public class PharmacyController {
 
     private final PharmacyService pharmacyService;
 
+    @Operation(
+            summary = "약국 위치 조회",
+            description = "사용자가 보고 있는 화면 내에 있는 약국을 조회합니다."
+    )
     @GetMapping("/locations")
     public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> getPharmacyLocations(
-            @RequestParam @DecimalMin("-90") @DecimalMax("90") BigDecimal southLat,
-            @RequestParam @DecimalMin("-90") @DecimalMax("90") BigDecimal northLat,
-            @RequestParam @DecimalMin("-180") @DecimalMax("180") BigDecimal westLng,
-            @RequestParam @DecimalMin("-180") @DecimalMax("180")BigDecimal eastLng
-    ) {
+            @ParameterObject @Validated MapBoundsDto mapBoundsDto
+            ) {
         return ApiResponse.success(
                 SuccessCode.OK,
-                pharmacyService.getPharmacyLocations(southLat, northLat, westLng, eastLng)
+                pharmacyService.getPharmacyLocations(
+                        mapBoundsDto.southLat(),
+                        mapBoundsDto.northLat(),
+                        mapBoundsDto.westLng(),
+                        mapBoundsDto.eastLng()
+                )
         );
     }
 
+    @Operation(
+            summary = "약국 상세 조회",
+            description = "해당 약국의 상세 정보를 조회합니다."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<PharmacyDetailResDto>> getPharmacy(
+            @Parameter(
+                    description = "조회할 약국 ID",
+                    example = "1"
+            )
             @PathVariable Long id
     ) {
         return ApiResponse.success(SuccessCode.OK, pharmacyService.getPharmacyDetail(id));
     }
 
+    @Operation(
+            summary = "약국 검색",
+            description = "키워드로 약국을 검색하고 조회합니다. 사용자의 위치가 있다면 거리도 표시됩니다."
+    )
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> searchPharmacy(
+            @Parameter(
+                    description = "검색 키워드",
+                    example = "서울"
+            )
             @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword,
-            @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") BigDecimal userLat,
-            @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") BigDecimal userLng
+
+            @ParameterObject @Validated CoordinatesDto coordinatesDto
     ) {
-        if ((userLat == null) != (userLng == null)) {
+        if ((coordinatesDto.userLat() == null) != (coordinatesDto.userLng() == null)) {
             throw new CustomException(ErrorCode.INVALID_REQUEST);
         }
 
-        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacy(keyword, userLat, userLng));
+        return ApiResponse.success(
+                SuccessCode.OK,
+                pharmacyService.searchPharmacy(
+                        keyword,
+                        coordinatesDto.userLat(),
+                        coordinatesDto.userLng()
+                )
+        );
     }
 
+    @Operation(
+            summary = "약국 검색 자동완성",
+            description = "키워드에 맞는 약국 이름 리스트를 조회합니다. 동일한 이름의 약국이 존재할 수 있기에 시/군/구 위치도 표시됩니다."
+    )
     @GetMapping("/autocomplete")
     public ResponseEntity<ApiResponse<List<PharmacyAutoCompleteResDto>>> autoComplete(
+            @Parameter(
+                    description = "자동완성 검색 키워드 (최소 2자)",
+                    example = "서울"
+            )
             @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword
     ) {
         return ApiResponse.success(SuccessCode.OK, pharmacyService.autoComplete(keyword));

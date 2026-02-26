@@ -79,7 +79,7 @@ public class JwtTokenProvider {
         String username = claims.getSubject();
         String role = claims.get("role", String.class);
 
-        if (id == null || !StringUtils.hasText(username) || StringUtils.hasText(role)) {
+        if (id == null || !StringUtils.hasText(username) || !StringUtils.hasText(role)) {
             throw new CustomException(ErrorCode.INVALID_TOKEN);
         }
 
