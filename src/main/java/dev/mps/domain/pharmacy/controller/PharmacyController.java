@@ -4,9 +4,7 @@ import dev.mps.common.exception.CustomException;
 import dev.mps.common.exception.ErrorCode;
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
-import dev.mps.domain.pharmacy.dto.PharmacyAutoCompleteResDto;
-import dev.mps.domain.pharmacy.dto.PharmacyDetailResDto;
-import dev.mps.domain.pharmacy.dto.PharmacyLocationResDto;
+import dev.mps.domain.pharmacy.dto.*;
 import dev.mps.domain.pharmacy.service.PharmacyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -15,6 +13,7 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,33 +43,16 @@ public class PharmacyController {
     )
     @GetMapping("/locations")
     public ResponseEntity<ApiResponse<List<PharmacyLocationResDto>>> getPharmacyLocations(
-            @Parameter(
-                    description = "지도 남쪽 위도",
-                    example = "36.9876686"
-            )
-            @RequestParam @DecimalMin("-90") @DecimalMax("90") BigDecimal southLat,
-
-            @Parameter(
-                    description = "지도 북쪽 위도",
-                    example = "37.4475552"
-            )
-            @RequestParam @DecimalMin("-90") @DecimalMax("90") BigDecimal northLat,
-
-            @Parameter(
-                    description = "지도 서쪽 경도",
-                    example = "126.649505"
-            )
-            @RequestParam @DecimalMin("-180") @DecimalMax("180") BigDecimal westLng,
-
-            @Parameter(
-                    description = "지도 동쪽 경도",
-                    example = "126.866432"
-            )
-            @RequestParam @DecimalMin("-180") @DecimalMax("180")BigDecimal eastLng
-    ) {
+            @ParameterObject @Validated MapBoundsDto mapBoundsDto
+            ) {
         return ApiResponse.success(
                 SuccessCode.OK,
-                pharmacyService.getPharmacyLocations(southLat, northLat, westLng, eastLng)
+                pharmacyService.getPharmacyLocations(
+                        mapBoundsDto.southLat(),
+                        mapBoundsDto.northLat(),
+                        mapBoundsDto.westLng(),
+                        mapBoundsDto.eastLng()
+                )
         );
     }
 
@@ -101,23 +83,20 @@ public class PharmacyController {
             )
             @RequestParam @Size(min = MIN_KEYWORD_LENGTH, max = MAX_KEYWORD_LENGTH) String keyword,
 
-            @Parameter(
-                    description = "사용자 위치 위도",
-                    example = "37.543603"
-            )
-            @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") BigDecimal userLat,
-
-            @Parameter(
-                    description = "사용자 위치 경도",
-                    example = "126.995946"
-            )
-            @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") BigDecimal userLng
+            @ParameterObject @Validated CoordinatesDto coordinatesDto
     ) {
-        if ((userLat == null) != (userLng == null)) {
+        if ((coordinatesDto.userLat() == null) != (coordinatesDto.userLng() == null)) {
             throw new CustomException(ErrorCode.INVALID_REQUEST);
         }
 
-        return ApiResponse.success(SuccessCode.OK, pharmacyService.searchPharmacy(keyword, userLat, userLng));
+        return ApiResponse.success(
+                SuccessCode.OK,
+                pharmacyService.searchPharmacy(
+                        keyword,
+                        coordinatesDto.userLat(),
+                        coordinatesDto.userLng()
+                )
+        );
     }
 
     @Operation(
