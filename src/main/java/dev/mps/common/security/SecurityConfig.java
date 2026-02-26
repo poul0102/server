@@ -38,8 +38,7 @@ public class SecurityConfig {
                                 "/api/auth/**",
                                 "/api/users/signup",
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**",
-                                "/swagger-resources/**"
+                                "/v3/api-docs/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

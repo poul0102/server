@@ -11,18 +11,18 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class SwaggerConfig {
 
+    private static final String SECURITY_SCHEME_NAME = "bearerAuth";
+
     @Bean
     public OpenAPI openAPI() {
-        String schemeName = "bearerAuth";
-
         return new OpenAPI()
                 .info(new Info()
                         .title("MPS API")
                         .description("의약품 관리 및 약국 찾기 서비스 API 문서")
                         .version("1.0"))
-                .addSecurityItem(new SecurityRequirement().addList(schemeName))
+                .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
                 .components(new Components()
-                        .addSecuritySchemes(schemeName,
+                        .addSecuritySchemes(SECURITY_SCHEME_NAME,
                                 new SecurityScheme()
                                         .name("Authorization")
                                         .type(SecurityScheme.Type.HTTP)
