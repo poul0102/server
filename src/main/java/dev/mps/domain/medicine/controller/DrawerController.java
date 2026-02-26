@@ -48,14 +48,14 @@ public class DrawerController {
 
     @Operation(
             summary = "약품 저장",
-            description = "해당 약품을 유통기한, 수량과 함께 약품 서랍에 저장합니다."
+            description = "해당 약품을 유통기한, 수량과 함께 약품 서랍에 저장합니다.",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "저장할 약품 정보"
+            )
     )
     @PostMapping("/medicines")
     public ResponseEntity<ApiResponse<Void>> addMedicine(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "저장할 약품 정보"
-            )
             @RequestBody @Valid AddMedicineReqDto addMedicineReqDto
     ) {
         drawerService.addMedicine(userDetails.getId(), addMedicineReqDto);
@@ -106,7 +106,10 @@ public class DrawerController {
 
     @Operation(
             summary = "저장된 약품 정보 수정",
-            description = "해당 약품의 유통기한 또는 수량을 수정합니다."
+            description = "해당 약품의 유통기한 또는 수량을 수정합니다.",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "수정할 약품 정보"
+            )
     )
     @PutMapping("/medicines/{medicineDrawerId}")
     public ResponseEntity<ApiResponse<MedicineDrawerResDto>> updateMedicine(
@@ -116,9 +119,6 @@ public class DrawerController {
                     example = "1"
             )
             @PathVariable Long medicineDrawerId,
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "수정할 약품 정보"
-            )
             @RequestBody @Valid UpdateMedicineReqDto updateMedicineReqDto
     ) {
         MedicineDrawerResDto updated = drawerService.updateMedicine(userDetails.getId(), medicineDrawerId, updateMedicineReqDto);
