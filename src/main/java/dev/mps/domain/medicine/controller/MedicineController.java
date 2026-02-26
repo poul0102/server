@@ -10,6 +10,7 @@ import dev.mps.domain.medicine.service.MedicineDetailService;
 import dev.mps.domain.medicine.service.MedicineQueryService;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -39,6 +40,7 @@ public class MedicineController {
     @GetMapping
     public ResponseEntity<ApiResponse<Page<MedicineListResDto>>> getMedicines(
             @RequestParam(required = false) @Size(max = MAX_KEYWORD_LENGTH) String keyword,
+            @ParameterObject
             @PageableDefault(
                     size = 20,
                     sort = Medicine.ID_FIELD,

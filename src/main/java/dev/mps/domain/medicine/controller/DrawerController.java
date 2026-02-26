@@ -11,6 +11,7 @@ import dev.mps.domain.medicine.service.DrawerService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -54,6 +55,7 @@ public class DrawerController {
     public ResponseEntity<ApiResponse<Page<MedicineDrawerResDto>>> getMyMedicines(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) @Size(max = MAX_KEYWORD_LENGTH) String keyword,
+            @ParameterObject
             @PageableDefault(
                     size = 20,
                     sort = "expirationDate",
