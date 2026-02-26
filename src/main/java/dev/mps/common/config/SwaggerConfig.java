@@ -18,7 +18,7 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("MPS API")
-                        .description("Medicine Pharmacy Service API 문서")
+                        .description("의약품 관리 및 약국 찾기 서비스 API 문서")
                         .version("1.0"))
                 .addSecurityItem(new SecurityRequirement().addList(schemeName))
                 .components(new Components()
