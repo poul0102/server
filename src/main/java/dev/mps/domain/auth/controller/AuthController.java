@@ -91,6 +91,7 @@ public class AuthController {
                 .secure(cookieSecure)
                 .path("/")
                 .maxAge(maxAgeSeconds)
+                .sameSite("Lax")
                 .build();
     }
 }
