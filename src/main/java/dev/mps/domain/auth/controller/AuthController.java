@@ -35,11 +35,11 @@ public class AuthController {
             @RequestBody LoginReqDto loginReqDto
     ) {
         LoginResDto loginResDto = authService.login(loginReqDto);
-        ResponseCookie cookie = createRefreshTokenCookie(loginResDto.refreshToken(), jwtTokenProvider.getRefreshTokenExpiration() / 1000);
-        ResponseEntity<ApiResponse<LoginResDto>> response = ApiResponse.success(SuccessCode.OK, loginResDto);
-        return ResponseEntity.status(response.getStatusCode())
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(response.getBody());
+        return createCookieResponse(
+                loginResDto,
+                loginResDto.refreshToken(),
+                jwtTokenProvider.getRefreshTokenExpiration() / 1000
+        );
     }
 
     @Operation(
@@ -53,11 +53,7 @@ public class AuthController {
         if (refreshToken != null) {
             authService.logout(refreshToken);
         }
-        ResponseCookie cookie = createRefreshTokenCookie("", 0);
-        ResponseEntity<ApiResponse<Void>> response = ApiResponse.success(SuccessCode.OK, null);
-        return ResponseEntity.status(response.getStatusCode())
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(response.getBody());
+        return createCookieResponse(null, "", 0);
     }
 
     @Operation(
@@ -69,8 +65,17 @@ public class AuthController {
             @CookieValue(value = "refreshToken") String refreshToken
     ) {
         RefreshResDto refreshResDto = authService.refresh(refreshToken);
-        ResponseCookie cookie = createRefreshTokenCookie(refreshResDto.refreshToken(), jwtTokenProvider.getRefreshTokenExpiration() / 1000);
-        ResponseEntity<ApiResponse<RefreshResDto>> response = ApiResponse.success(SuccessCode.OK, refreshResDto);
+        return createCookieResponse(
+                refreshResDto,
+                refreshResDto.refreshToken(),
+                jwtTokenProvider.getRefreshTokenExpiration() / 1000
+        );
+    }
+
+    private <T> ResponseEntity<ApiResponse<T>> createCookieResponse(T data, String refreshToken, long maxAgeSeconds) {
+        ResponseCookie cookie = createRefreshTokenCookie(refreshToken, maxAgeSeconds);
+        ResponseEntity<ApiResponse<T>> response = ApiResponse.success(SuccessCode.OK, data);
+        
         return ResponseEntity.status(response.getStatusCode())
                 .header(HttpHeaders.SET_COOKIE, cookie.toString())
                 .body(response.getBody());
