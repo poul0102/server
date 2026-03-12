@@ -2,12 +2,17 @@ package dev.mps.domain.auth.controller;
 
 import dev.mps.common.response.ApiResponse;
 import dev.mps.common.response.SuccessCode;
+import dev.mps.common.security.jwt.JwtTokenProvider;
 import dev.mps.domain.auth.dto.*;
 import dev.mps.domain.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,6 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final JwtTokenProvider jwtTokenProvider;
+
+    @Value("${jwt.cookie.secure}")
+    private boolean cookieSecure;
 
     @Operation(
             summary = "로그인",
@@ -29,7 +38,12 @@ public class AuthController {
     public ResponseEntity<ApiResponse<LoginResDto>> login(
             @RequestBody LoginReqDto loginReqDto
     ) {
-        return ApiResponse.success(SuccessCode.OK, authService.login(loginReqDto));
+        LoginResDto loginResDto = authService.login(loginReqDto);
+        return createCookieResponse(
+                loginResDto,
+                loginResDto.refreshToken(),
+                jwtTokenProvider.getRefreshTokenExpiration() / 1000
+        );
     }
 
     @Operation(
@@ -38,10 +52,12 @@ public class AuthController {
     )
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(
-            @RequestBody LogoutReqDto logoutReqDto
+            @CookieValue(value = "refreshToken", required = false) String refreshToken
     ) {
-        authService.logout(logoutReqDto.refreshToken());
-        return ApiResponse.success(SuccessCode.OK, null);
+        if (refreshToken != null) {
+            authService.logout(refreshToken);
+        }
+        return createCookieResponse(null, "", 0);
     }
 
     @Operation(
@@ -50,8 +66,32 @@ public class AuthController {
     )
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<RefreshResDto>> refresh(
-            @RequestBody RefreshReqDto refreshReqDto
+            @CookieValue(value = "refreshToken") String refreshToken
     ) {
-        return ApiResponse.success(SuccessCode.OK, authService.refresh(refreshReqDto.refreshToken()));
+        RefreshResDto refreshResDto = authService.refresh(refreshToken);
+        return createCookieResponse(
+                refreshResDto,
+                refreshResDto.refreshToken(),
+                jwtTokenProvider.getRefreshTokenExpiration() / 1000
+        );
+    }
+
+    private <T> ResponseEntity<ApiResponse<T>> createCookieResponse(T data, String refreshToken, long maxAgeSeconds) {
+        ResponseCookie cookie = createRefreshTokenCookie(refreshToken, maxAgeSeconds);
+        ResponseEntity<ApiResponse<T>> response = ApiResponse.success(SuccessCode.OK, data);
+        
+        return ResponseEntity.status(response.getStatusCode())
+                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .body(response.getBody());
+    }
+
+    private ResponseCookie createRefreshTokenCookie(String refreshToken, long maxAgeSeconds) {
+        return ResponseCookie.from("refreshToken", refreshToken)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .path("/")
+                .maxAge(maxAgeSeconds)
+                .sameSite("Lax")
+                .build();
     }
 }

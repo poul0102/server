@@ -56,6 +56,10 @@ public class JwtTokenProvider {
         return createToken(String.valueOf(userId), refreshTokenExpiration, claims);
     }
 
+    public long getRefreshTokenExpiration() {
+        return refreshTokenExpiration;
+    }
+
     public Instant getRefreshTokenExpiredAt() {
         return Instant.now().plusMillis(refreshTokenExpiration);
     }
