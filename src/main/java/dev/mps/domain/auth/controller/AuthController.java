@@ -79,7 +79,7 @@ public class AuthController {
     private ResponseCookie createRefreshTokenCookie(String refreshToken, long maxAgeSeconds) {
         return ResponseCookie.from("refreshToken", refreshToken)
                 .httpOnly(true)
-                .secure(false) // HTTPS 환경일 경우 true로 변경
+                .secure(true)
                 .path("/")
                 .maxAge(maxAgeSeconds)
                 .build();
