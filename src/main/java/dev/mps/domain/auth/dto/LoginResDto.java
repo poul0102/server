@@ -1,8 +1,10 @@
 package dev.mps.domain.auth.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public record LoginResDto(
         String accessToken,
-        String refreshToken,
+        @JsonIgnore String refreshToken,
         String role
 ) {
 }
