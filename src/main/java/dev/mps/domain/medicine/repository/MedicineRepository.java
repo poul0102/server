@@ -22,7 +22,7 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
     @Query("""
             select distinct m.itemName
             from Medicine m
-            where m.itemName like concat(:keyword, '%') escape '\\'
+            where m.itemName like concat('%', :keyword, '%') escape '\\'
             order by m.itemName asc
             """)
     Slice<String> findMedicineNamesForAutoComplete(String keyword, Pageable pageable);

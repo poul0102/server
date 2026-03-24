@@ -10,11 +10,11 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Optional;
 
 public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, Long> {
-    Optional<MedicineDrawer> findByDrawerAndMedicineAndExpirationDate(Drawer drawer, Medicine medicine, LocalDateTime expirationDate);
+    Optional<MedicineDrawer> findByDrawerAndMedicineAndExpirationDate(Drawer drawer, Medicine medicine, LocalDate expirationDate);
 
     @EntityGraph(attributePaths = {"medicine"})
     Page<MedicineDrawer> findByDrawerOrderByExpirationDateAsc(Drawer drawer, Pageable pageable);
@@ -35,7 +35,7 @@ public interface MedicineDrawerRepository extends JpaRepository<MedicineDrawer, 
             select distinct md.medicine.itemName
             from MedicineDrawer md
             where md.drawer = :drawer
-                and md.medicine.itemName like concat(:keyword, '%') escape '\\'
+                and md.medicine.itemName like concat('%', :keyword, '%') escape '\\'
             order by md.medicine.itemName asc
             """)
     Slice<String> findDistinctMedicineNamesForAutoComplete(Drawer drawer, String keyword, Pageable pageable);

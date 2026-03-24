@@ -83,6 +83,24 @@ public class MedicineController {
     }
 
     @Operation(
+            summary = "약품 상세 조회",
+            description = "해당 약품의 상세 정보를 조회합니다."
+    )
+    @GetMapping("/item-seq/{itemSeq}")
+    public ResponseEntity<ApiResponse<MedicineDetailResDto>> getMedicineByItemSeq(
+            @Parameter(
+                    description = "조회할 약품 itemSeq",
+                    example = "195700020"
+            )
+            @PathVariable String itemSeq
+    ) {
+        return ApiResponse.success(
+                SuccessCode.OK,
+                medicineDetailService.getMedicineByItemSeq(itemSeq)
+        );
+    }
+
+    @Operation(
             summary = "약품 검색 자동완성",
             description = "키워드에 맞는 약품 이름 리스트를 조회합니다."
     )

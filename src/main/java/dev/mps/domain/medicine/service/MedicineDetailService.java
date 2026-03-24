@@ -20,4 +20,10 @@ public class MedicineDetailService {
                 .map(MedicineDetailResDto::from)
                 .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
     }
+
+    public MedicineDetailResDto getMedicineByItemSeq(String itemSeq) {
+        return medicineRepository.findByItemSeq(itemSeq)
+                .map(MedicineDetailResDto::from)
+                .orElseThrow(() -> new CustomException(ErrorCode.ENTITY_NOT_FOUND));
+    }
 }
