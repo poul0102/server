@@ -4,7 +4,7 @@ import dev.mps.common.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Getter
@@ -22,12 +22,12 @@ public class MedicineDrawer extends BaseEntity {
     @JoinColumn(name = "medicine_id", nullable = false)
     private Medicine medicine;
 
-    private LocalDateTime expirationDate;
+    private LocalDate expirationDate;
 
     private int quantity;
 
     @Builder
-    public MedicineDrawer(Medicine medicine, LocalDateTime expirationDate,  int quantity) {
+    public MedicineDrawer(Medicine medicine, LocalDate expirationDate,  int quantity) {
         this.medicine = medicine;
         this.expirationDate = expirationDate;
         this.quantity = quantity;
@@ -41,7 +41,7 @@ public class MedicineDrawer extends BaseEntity {
         this.quantity += quantity;
     }
 
-    public void update(LocalDateTime expirationDate, int quantity) {
+    public void update(LocalDate expirationDate, int quantity) {
         this.expirationDate = expirationDate;
         this.quantity = quantity;
     }
