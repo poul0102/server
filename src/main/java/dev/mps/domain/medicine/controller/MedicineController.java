@@ -83,8 +83,8 @@ public class MedicineController {
     }
 
     @Operation(
-            summary = "약품 상세 조회",
-            description = "해당 약품의 상세 정보를 조회합니다."
+            summary = "약품 상세 조회 (itemSeq)",
+            description = "해당 약품의 itemSeq를 통해 상세 정보를 조회합니다."
     )
     @GetMapping("/item-seq/{itemSeq}")
     public ResponseEntity<ApiResponse<MedicineDetailResDto>> getMedicineByItemSeq(
